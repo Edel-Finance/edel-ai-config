@@ -1,184 +1,102 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Edel AI Config" width="100%">
+</p>
+
 # edel-ai-config
 
-Agent skills and MCP configuration for the Edel PERPS public API. Install them into your coding
-agent, then let the agent read the Edel developer docs and trade only after you say so.
+Agent skills and MCP server configs for Edel Markets (Spot, Perps, and the Business API). Install them into your coding agent so it can read live Edel docs, inspect markets, and trade only when you explicitly approve an action.
+
+## Quick start
+
+If your client supports Agent Skills, install the `edel-markets` skill directly:
+
+```sh
+npx skills add Edel-Finance/edel-ai-config --skill edel-markets
+```
+
+To install both the skill and the Edel MCP servers, pick your client in the install section below.
 
 ## Public MCP servers
 
-Every plugin package in this repository carries the `edel-markets` skill plus the public Edel MCP
-endpoints, authenticated with your own API key only. Never use another person's browser session.
+Every plugin in this repo ships the `edel-markets` skill alongside three public MCP endpoints. Each environment needs its own API key approved in your browser (never share someone else's browser session).
 
 | Server | Environment | URL | Environment variable |
 | --- | --- | --- | --- |
-| `edel-mainnet` | MainNet (live, real funds) | `https://mcp.edel-api.xyz/mcp` | `EDEL_MCP_KEY_MAINNET` |
-| `edel-testnet` | TestNet (test venue) | `https://mcp-testnet.edel-api.xyz/mcp` | `EDEL_MCP_KEY_TESTNET` |
-| `edel-development` | Development (test venue) | `https://mcp-dev.edel-api.xyz/mcp` | `EDEL_MCP_KEY_DEVELOPMENT` |
+| `edel-mainnet` | MainNet (real funds) | `https://mcp.edel-api.xyz/mcp` | `EDEL_MCP_KEY_MAINNET` |
+| `edel-testnet` | TestNet | `https://mcp-testnet.edel-api.xyz/mcp` | `EDEL_MCP_KEY_TESTNET` |
+| `edel-development` | Development | `https://mcp-dev.edel-api.xyz/mcp` | `EDEL_MCP_KEY_DEVELOPMENT` |
 
-Each server needs its own key, approved on that venue. Approve a key in your browser and store it
-in the macOS login Keychain with `scripts/connect.sh` (see [mcp/README.md](mcp/README.md)), then
-export `EDEL_MCP_KEY_MAINNET`, `EDEL_MCP_KEY_TESTNET` or `EDEL_MCP_KEY_DEVELOPMENT` in your shell
-profile before starting your agent client. Test a new client on TestNet or Development first.
+Approve a key and save it to your macOS Keychain with `scripts/connect.sh` (details in [mcp/README.md](mcp/README.md)), then export the matching environment variable before starting your client. Keys expire after 24 hours by default (7 days max); when a server returns `401` with `nextTool: edel_connect`, approve a new key. Try TestNet or Development first when setting up a new client.
 
-## Platform status
+## Install by client
 
-Each package was installed into a throwaway home or config folder, never the global config. Every
-MCP package reaches the public MCP and gets the documented `401` with `nextTool: edel_connect`
-until you approve your own key. A public read (`GET /v2/markets`) returns the live markets
-on MainNet, TestNet and Development. Status: tested means installed and run with the
-real CLI; structure-checked means checked against the platform's published format because its CLI
-is not on the test machine. The `edel-mainnet` server was added on 2026-11-06 with the same URL and
-header shape as the test venues. `scripts/smoke.sh mainnet` gets the documented `401`; the
-per-platform runs in this table were made before that.
-
-| Platform | Install | What it can do | MCP tool call | Status | Format doc |
-| --- | --- | --- | --- | --- | --- |
-| Claude Code | `claude plugin install edel@edel-ai-config` | Skill plus MainNet, TestNet and Development MCP | Reaches server, needs `edel_connect` key | tested on Development and TestNet; MainNet not run | <https://code.claude.com/docs/en/plugins-reference> |
-| Codex | `codex plugin add edel@edel-ai-config` | Skill plus MainNet, TestNet and Development MCP | Reaches server, needs `edel_connect` key | tested on Development and TestNet; MainNet not run | <https://developers.openai.com/codex/plugins> |
-| Grok | `grok plugin install Edel-Finance/edel-ai-config --trust` | Skill plus MainNet, TestNet and Development MCP | Reaches server, needs `edel_connect` key | tested on Development and TestNet; MainNet not run | `grok plugin --help` |
-| Antigravity | `agy plugin install .` | Skill plus MainNet, TestNet and Development MCP | Reaches server, needs `edel_connect` key | tested on Development and TestNet; MainNet not run | `agy plugin validate --help` |
-| Hermes | `hermes plugins install Edel-Finance/edel-ai-config --enable` | Skill; MCP added with `hermes mcp add` | Reaches server, needs `edel_connect` key | tested on Development and TestNet; MainNet not run | <https://agent-plugins.org> |
-| Cursor | `cursor-agent --plugin-dir <clone>`, or a team marketplace | Skill plus MainNet, TestNet and Development MCP | Same URL and header, not run | structure-checked | <https://cursor.com/docs/plugins/building> |
-| Gemini CLI | `gemini extensions install https://github.com/Edel-Finance/edel-ai-config` | Skill plus MainNet, TestNet and Development MCP | Same URL and header, not run | structure-checked | <https://geminicli.com/docs/extensions/reference/> |
-| Pi | `pi install git:github.com/Edel-Finance/edel-ai-config` | Skill only (Pi has no MCP); REST through the skill | Not applicable | structure-checked | <https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/packages.md> |
-| OpenClaw | `openclaw skills install git:Edel-Finance/edel-ai-config` | Skill; MCP from `mcp/servers.json` | Same URL and header, not run | structure-checked | <https://docs.openclaw.ai> |
-| ChatGPT custom GPT | Paste [chatgpt/](chatgpt/README.md) files into a GPT | Public read-only market data, no trading | Not applicable (REST Actions) | structure-checked; every action route answered on TestNet | <https://help.openai.com/en/articles/9442513> |
-| ChatGPT MCP plugin | none | none | ChatGPT cannot send an API key | not yet | <https://developers.openai.com/plugins/build/auth> |
-
-## Install by harness
+For clients that read environment variables (`Codex`, `Antigravity`, `Grok`, `Cursor`), export `EDEL_MCP_KEY_MAINNET`, `EDEL_MCP_KEY_TESTNET`, or `EDEL_MCP_KEY_DEVELOPMENT` from your secret store before starting the client. Never commit a key or pass one on the command line.
 
 ### Claude Code
 
-1. Add the marketplace and install the plugin:
+```sh
+claude plugin marketplace add Edel-Finance/edel-ai-config
+claude plugin install edel@edel-ai-config
+```
 
-   ```sh
-   claude plugin marketplace add Edel-Finance/edel-ai-config
-   claude plugin install edel@edel-ai-config
-   ```
+Store your key for each venue you use (or configure it inside Claude Code via `/plugin` > Installed > `edel` > Configure options):
 
-2. Approve your own key for each environment you use and store it in the OS secure credential
-   store:
+```sh
+scripts/connect.sh mainnet claude
+scripts/connect.sh testnet claude
+scripts/connect.sh development claude
+```
 
-   ```sh
-   scripts/connect.sh mainnet claude
-   scripts/connect.sh testnet claude
-   scripts/connect.sh development claude
-   ```
-
-   Or set the key with `/plugin`, then Installed, `edel`, Configure options. Do not pass a key on
-   the command line.
-
-3. Restart Claude Code and run `claude mcp list` and `claude plugin list` to verify the servers
-   and skill.
+Restart Claude Code, then check with `claude mcp list` and `claude plugin list`.
 
 ### Codex
 
-1. Add the marketplace and install the plugin:
+```sh
+codex plugin marketplace add Edel-Finance/edel-ai-config
+codex plugin add edel@edel-ai-config
+```
 
-   ```sh
-   codex plugin marketplace add Edel-Finance/edel-ai-config
-   codex plugin add edel@edel-ai-config
-   ```
-
-2. Export `EDEL_MCP_KEY_MAINNET`, `EDEL_MCP_KEY_TESTNET` or `EDEL_MCP_KEY_DEVELOPMENT` from your
-   secret store before starting Codex.
-
-3. Verify the installed plugin and MCP servers:
-
-   ```sh
-   codex plugin list
-   codex mcp list
-   ```
+Verify with `codex plugin list` and `codex mcp list`.
 
 ### Antigravity
 
-1. Install the plugin from a clone of this repository (or point `agy plugin install` at the
-   directory):
+Clone this repo and install the plugin from the directory:
 
-   ```sh
-   agy plugin install .
-   ```
+```sh
+agy plugin install .
+```
 
-2. Export `EDEL_MCP_KEY_MAINNET`, `EDEL_MCP_KEY_TESTNET` or `EDEL_MCP_KEY_DEVELOPMENT` from your
-   secret store before starting Antigravity.
-
-3. Verify the installed plugin, skill and MCP servers:
-
-   ```sh
-   agy plugin list
-   ```
+Verify with `agy plugin list`.
 
 ### Grok
 
-1. Install and enable the plugin:
+```sh
+grok plugin install Edel-Finance/edel-ai-config --trust
+grok plugin enable edel
+```
 
-   ```sh
-   grok plugin install Edel-Finance/edel-ai-config --trust
-   grok plugin enable edel
-   ```
-
-   Or install through the Grok marketplace commands:
-
-   ```sh
-   grok plugin marketplace add Edel-Finance/edel-ai-config
-   grok plugin install edel --trust
-   grok plugin enable edel
-   ```
-
-2. Export `EDEL_MCP_KEY_MAINNET`, `EDEL_MCP_KEY_TESTNET` or `EDEL_MCP_KEY_DEVELOPMENT` from your
-   secret store before starting Grok.
-
-3. Verify the installed plugin and MCP servers:
-
-   ```sh
-   grok plugin list
-   grok plugin details edel
-   grok mcp doctor
-   ```
+Verify with `grok plugin list`, `grok plugin details edel`, and `grok mcp doctor`.
 
 ### Hermes
 
-1. Install the portable Agent Plugins v1 package:
+```sh
+hermes plugins install Edel-Finance/edel-ai-config --enable
+hermes mcp add edel-mainnet --url https://mcp.edel-api.xyz/mcp --auth header
+```
 
-   ```sh
-   hermes plugins install Edel-Finance/edel-ai-config --enable
-   ```
-
-2. Add the MainNet MCP server. Hermes prompts for your key and saves it to its private secret
-   store; the key never appears on the command line:
-
-   ```sh
-   hermes mcp add edel-mainnet --url https://mcp.edel-api.xyz/mcp --auth header
-   ```
-
-   Use `edel-testnet` and `https://mcp-testnet.edel-api.xyz/mcp` for TestNet, or
-   `edel-development` and `https://mcp-dev.edel-api.xyz/mcp` for Development.
-
-3. Verify the installed skill and MCP server:
-
-   ```sh
-   hermes plugins list --no-bundled
-   hermes plugins show edel
-   hermes mcp list
-   ```
+Hermes prompts for your key and keeps it in its private secret store. For other venues, swap in `edel-testnet` (`https://mcp-testnet.edel-api.xyz/mcp`) or `edel-development` (`https://mcp-dev.edel-api.xyz/mcp`). Verify with `hermes plugins list --no-bundled`, `hermes plugins show edel`, and `hermes mcp list`.
 
 ### OpenClaw
-
-Install the OpenClaw skill from `.openclaw/skills/edel-markets/SKILL.md`:
 
 ```sh
 openclaw skills install git:Edel-Finance/edel-ai-config
 ```
 
-Or copy `.openclaw/skills/edel-markets` into `~/.openclaw/skills/edel-markets`, then add the
-MCP entries from [mcp/servers.json](mcp/servers.json) to your OpenClaw MCP configuration.
+You can also copy `.openclaw/skills/edel-markets` into `~/.openclaw/skills/edel-markets` and add the MCP servers from [mcp/servers.json](mcp/servers.json).
 
 ### Cursor
 
-`.cursor-plugin/plugin.json` carries the skill and the three MCP servers. The plugin is not in the
-Cursor Marketplace yet. Add this repository as a team marketplace, or load a clone with
-`cursor-agent --plugin-dir <clone>`. Set
-`EDEL_MCP_KEY_MAINNET`, `EDEL_MCP_KEY_TESTNET` or `EDEL_MCP_KEY_DEVELOPMENT` as a plugin variable
-under Plugins, then Configure. Never commit a key.
+`.cursor-plugin/plugin.json` includes the skill and all three MCP servers. Add this repo as a team marketplace or load a local clone with `cursor-agent --plugin-dir <clone>`, then set your environment variables under Plugins > Configure.
 
 ### Gemini CLI
 
@@ -186,9 +104,7 @@ under Plugins, then Configure. Never commit a key.
 gemini extensions install https://github.com/Edel-Finance/edel-ai-config
 ```
 
-The install asks for your MainNet, TestNet and Development keys and keeps them in the extension's own
-settings, marked sensitive. Leave one empty to skip that environment. Verify with
-`gemini extensions list` and `/mcp` inside Gemini CLI.
+The installer prompts for your MainNet, TestNet, and Development keys and marks them sensitive (leave any venue blank to skip it). Verify with `gemini extensions list` and `/mcp`.
 
 ### Pi
 
@@ -196,71 +112,54 @@ settings, marked sensitive. Leave one empty to skip that environment. Verify wit
 pi install git:github.com/Edel-Finance/edel-ai-config
 ```
 
-Pi loads the `edel-markets` skill from `skills/`. Pi has no MCP client, so the skill uses the REST
-API directly and follows `skills/edel-markets/AUTH.md`. Verify with `pi list`.
+Pi loads `edel-markets` from `skills/` and talks to the REST API directly using `skills/edel-markets/AUTH.md`. Verify with `pi list`.
 
 ### ChatGPT
 
-See [chatgpt/README.md](chatgpt/README.md). A custom GPT reads public market data through Actions.
-ChatGPT cannot connect to the Edel MCP yet, because it does not send API keys.
+See [chatgpt/README.md](chatgpt/README.md) to set up a read-only custom GPT backed by REST Actions. ChatGPT cannot connect to the Edel MCP servers yet because it does not send API keys.
 
-### Install the skill only (any Agent Skills client)
+## Supported clients
 
-```sh
-npx skills add Edel-Finance/edel-ai-config --skill edel-markets
-```
+| Client | Includes | Verification status |
+| --- | --- | --- |
+| Claude Code | Skill + MCP (MainNet, TestNet, Dev) | Tested on TestNet and Dev |
+| Codex | Skill + MCP (MainNet, TestNet, Dev) | Tested on TestNet and Dev |
+| Grok | Skill + MCP (MainNet, TestNet, Dev) | Tested on TestNet and Dev |
+| Antigravity | Skill + MCP (MainNet, TestNet, Dev) | Tested on TestNet and Dev |
+| Hermes | Skill + MCP (`hermes mcp add`) | Tested on TestNet and Dev |
+| Cursor | Skill + MCP (MainNet, TestNet, Dev) | Manifest checked |
+| Gemini CLI | Skill + MCP (MainNet, TestNet, Dev) | Manifest checked |
+| OpenClaw | Skill + MCP (`mcp/servers.json`) | Manifest checked |
+| Pi | Skill only (REST via `AUTH.md`) | Manifest checked |
+| ChatGPT custom GPT | Public read-only REST Actions | Routes checked on TestNet |
 
-This adds one skill, `edel-markets`, to your agent. It covers every public Edel capability
-(Spot, Perps, Common, and Organizations/Partners): REST `/v2`, WebSockets, MCP tools, strategy
-agents, deposits and withdrawals. The skill reads `skills/edel-markets/AUTH.md` before any private
-call and finds each capability in `skills/edel-markets/CAPABILITIES.md`.
+## Using the REST API directly
 
-## Generic MCP config and smoke test
+1. Install the skill or plugin.
+2. Follow [skills/edel-markets/AUTH.md](skills/edel-markets/AUTH.md) to sign in with a passkey and delegated signing key, or use an approved trader or Business API organization key (`edel_ok_...`). A human must complete passkey steps in a browser.
+3. Run the read-only check in `AUTH.md` (capabilities, account id, markets, account snapshot).
+4. Deposit through the Omnibus Canton rail (`GET /v2/accounts/{accountId}/deposit-address` gives your `custodyPartyId` and required 10-digit `memo`, with a `$0` deposit fee). Withdraw in 1 hop to any external Canton Party ID (`destinationPartyId`). Personal Canton Party setup is only needed for legacy sweeps or external bridges (Squid Router, Circle xReserve).
+5. Confirm each order, transfer, deposit, or withdrawal before the agent submits it. The skill refuses write actions without your approval.
 
-[mcp/README.md](mcp/README.md) has a generic config, `mcp/servers.json`, that reads the key from
-an environment variable or the macOS Keychain. It also has the smoke test:
+## Generic config and smoke tests
+
+[mcp/README.md](mcp/README.md) documents the generic `mcp/servers.json` config and two scripts for checking your setup:
 
 ```sh
 scripts/smoke.sh mainnet testnet development
+scripts/check.sh
 ```
 
-`scripts/check.sh` tests both scripts offline with a fake `curl`. It needs no key and no network.
+`scripts/check.sh` runs offline against a mock `curl` with no keys or network access.
 
-## Onboarding for direct API use
+## References
 
-Do these steps in order. Step 2 (and optional step 4, only for legacy personal-party sweeps or
-external bridges) needs a human with a browser and a passkey. An agent cannot complete them alone.
+This repo contains no SDK, MCP server code, or copied contracts. Live documentation is the source of truth:
 
-1. Install the skill or plugin with the commands above.
-2. Read [skills/edel-markets/AUTH.md](skills/edel-markets/AUTH.md). Create or reuse your signing
-   identity (passkey plus delegated signing key), then log in, or authenticate with an approved
-   trader or Business API organization key (`edel_ok_...`). The agent keeps credentials in memory
-   and never prints them.
-3. Let the agent run the read-only sanity check in AUTH.md: capabilities, account id, markets,
-   account snapshot. Reads need only the bearer or key.
-4. Deposit via the unified Omnibus Canton rail (`GET /v2/accounts/{accountId}/deposit-address`,
-   `$0` deposit fee, 1-step credit using `custodyPartyId` and your required 10-digit `memo`) and
-   withdraw directly in 1 hop to any external Canton Party ID (`destinationPartyId`). Personal
-   Canton Party setup is optional and only required for legacy personal-party sweeps or external
-   bridges (Squid Router, Circle xReserve).
-5. Give the agent explicit permission for each order, transfer, deposit or withdrawal. The skill
-   refuses to write without it.
-
-A key expires (24 hours by default, 7 days at most). Approve a fresh key when the server answers
-`401` with `nextTool: edel_connect`.
-
-## Where the facts live
-
-The docs are the source of truth. The skill points at them and quotes them; it does not restate
-facts from memory.
-
-- Developer docs: <https://docs.edel.finance/developers/overview> (live; one site for every venue).
-- MCP and API keys: <https://docs.edel.finance/developers/accounts/for-agents>.
-- REST contract: `GET <REST origin>/openapi.json` of the venue you use. The origins per venue are
-  in `skills/edel-markets/AUTH.md`.
-- CI: `.github/workflows/contract-names.yml` fails when the skill names an MCP tool or a REST
-  route that the published contract does not have.
-- This repo carries no SDK, MCP server, dependencies or copied contracts. See
-  [AGENTS.md](AGENTS.md).
+- Developer docs: <https://docs.edel.finance/developers/overview>
+- Agent and MCP guide: <https://docs.edel.finance/developers/accounts/for-agents>
+- OpenAPI spec: `GET <REST origin>/openapi.json` (venue URLs are in `skills/edel-markets/AUTH.md`)
+- Contract CI check: `.github/workflows/contract-names.yml`
+- Repo rules: [AGENTS.md](AGENTS.md)
 
 License: MIT. See [LICENSE](LICENSE).
