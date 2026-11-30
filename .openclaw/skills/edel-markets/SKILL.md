@@ -55,19 +55,24 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
 ## Execution Steps
 
 1. Pick the venue with the owner. Read its `/openapi.json` and `GET /v2/auth/capabilities`.
-2. Complete AUTH.md with the human: identity, key or login, account id, reads.
+2. Complete AUTH.md with the human: identity, key (trader or organization `edel_ok_...`) or login,
+   account id, reads.
 3. Find the capability in [CAPABILITIES.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/CAPABILITIES.md). Open its docs page and its route
    description in the live contract.
-4. Reads first. Before any money action, require an `active` Party binding and owner permission.
+4. Reads first. Before any money action, require explicit owner permission. Omnibus accounts
+   deposit (`GET /v2/accounts/{accountId}/deposit-address`), trade, transfer internally, and
+   withdraw directly to an external Canton Party ID (`destinationPartyId`) without personal Canton
+   Party onboarding; require an `active` personal Party binding only for legacy personal-party
+   sweeps or external bridges (Squid Router, Circle xReserve).
 
 ## Output Contract
 
-Report the venue, the docs page and route used, Party status, the owner instruction behind
-each write, and `requestId` for every failure.
+Report the venue, the docs page and route used, funding rail or Party status when relevant, the
+owner instruction behind each write, and `requestId` for every failure.
 
 ## References
 
-- [AUTH.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/AUTH.md): origins, identity, API key, login and Party binding order.
+- [AUTH.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/AUTH.md): origins, identity, trader and organization API keys, login and optional Party binding.
 - [CAPABILITIES.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/CAPABILITIES.md): every public capability with its tool, route, scope and docs page.
 - [TOOLS.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/TOOLS.md): the generated list of every public MCP tool and its live REST operations.
 - [mcp/README.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/mcp/README.md): the public MCP per environment and its API key setup.

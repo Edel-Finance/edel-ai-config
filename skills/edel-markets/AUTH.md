@@ -1,15 +1,22 @@
 # Edel authentication and secure setup prerequisite
 
-Do these steps in order. Every private route and account channel needs a verified DFNS end user.
-Trading also needs an `active` Canton Party binding. Steps marked **human** need a person in a
-browser with a passkey; an agent must stop and ask at each one.
+Do these steps in order. Every private route and account channel needs a verified DFNS end user,
+an owner-approved trader API key, or a Business API organization key (`edel_ok_...`). Steps marked
+**human** need a person in a browser with a passkey; an agent must stop and ask at each one.
 
-Two things are easy to confuse:
+Three things are easy to confuse:
 
 - **Signing identity (the wallet side).** A DFNS end-user credential (passkey) plus a delegated
   signing key. Registration creates both. Login proves the credential and returns a bearer.
-- **Canton Party binding.** The on-ledger identity bound to the Edel account through secure setup,
-  signed with that key. Reads need only the bearer. Trading needs the binding to be `active`.
+- **Omnibus trading account (default rail).** Every account can receive 0-fee, 1-step direct
+  Canton deposits (`USDCx` and listed Spot tokens) through the venue's omnibus custody Party plus
+  its dedicated 10-digit numeric deposit memo (`GET /v2/accounts/{accountId}/deposit-address`),
+  trade Spot and Perps, perform off-chain internal transfers, and withdraw directly in 1 hop to
+  any external Canton Party ID (`destinationPartyId`), with no personal Canton Party required.
+- **Personal Canton Party binding (optional, legacy sweeps and external bridges).** An on-ledger
+  personal Party bound to the Edel account through secure setup. Standard Omnibus accounts do not
+  need one; it is only needed for legacy personal-party sweeps (`Move to trading account`) or
+  external bridge routes (Squid Router, Circle xReserve) that deliver to a personal Party.
 
 Public routes and values below come from the generated Edel OpenAPI document. The live document
 at `GET /openapi.json` wins when they disagree.
@@ -140,6 +147,23 @@ For expiry, the "What a key can do" section of
 `GET /v2/api-keys/current` confirms the key's scopes and expiry. A key never signs, never changes
 the Party binding and never approves another agent. Only the owner lists or revokes keys.
 
+## Step 2c: authenticate as a Partner Organization (Business API)
+
+Partner organizations use organization API keys (`edel_ok_...`) created in the Business Dashboard
+or through `POST /v2/organizations/{organizationId}/keys`.
+
+1. Send `Authorization: Bearer <orgApiKey>` on Business API and linked account `/v2` REST routes.
+   Keep the key in a private secret store only you can read; never print it in argv, logs or chat.
+2. Call `GET /v2/organization-key` to inspect the key's `organizationId`, whether it includes trade
+   permission, whether it is scoped to a single `subAccountId`, and the live `accountIds` linked to
+   the organization (Mother Account and sub-accounts).
+3. Fund the organization's Mother Account through the unified Omnibus deposit rail
+   (`GET /v2/accounts/{accountId}/deposit-address` with an organization API key, or
+   `GET /v2/organizations/{organizationId}/mother-account/deposit-address` on a partner session),
+   then move funds between the Mother Account and sub-accounts with
+   `POST /v2/organizations/{organizationId}/transfers`. External deposits and withdrawals are
+   refused directly on sub-accounts.
+
 ## Passkeys belong to one venue
 
 Each venue has its own passkey relying party. A passkey made on TestNet never signs on
@@ -196,9 +220,16 @@ report({ markets: markets.status, account: account.status, openOrders: open.stat
 Summarize balances, margin and equity for the owner in words. Stop here unless the owner asks
 for more.
 
-## Step 5: verify or complete the Canton Party binding (before trading)
+## Step 5: optional personal Canton Party binding (legacy sweeps and external bridges only)
 
-Check first:
+Omnibus accounts (`party_id = null`) do **not** need this step to deposit via Omnibus
+(`GET /v2/accounts/{accountId}/deposit-address`), trade Spot or Perps, send off-chain internal
+transfers, or withdraw directly to an external Canton Party ID (`POST /v2/withdrawals` with
+`destinationPartyId`). Skip straight to step 6 unless the owner specifically wants a legacy
+personal-party sweep (`Move to trading account`) or an external bridge route (Squid Router or
+Circle xReserve) that delivers to a personal Canton Party.
+
+When a personal Party is required, check its status first:
 
 ```text
 // pseudocode, in memory only
@@ -211,7 +242,8 @@ The response reports `status` in `not_started`, `generated`, `signing`, `submitt
 
 - `active`: the binding exists. Reuse it. Do not call the init route. Go to step 6.
 - `submitted`: the venue is still reconciling. Read the status again later. Do not init again.
-- `not_started`, `generated`, `signing` or `failed`: run the secure setup below.
+- `not_started`, `generated`, `signing` or `failed`: run the secure setup below only when the
+  owner requests a personal-party bridge or sweep route.
 
 **Secure setup (human).** Login alone does not authorize this write. Each challenge is a DFNS
 User Action that the owner approves with the passkey.
@@ -226,14 +258,16 @@ User Action that the owner approves with the passkey.
    bridge, the bridge agreement request. Each command needs one owner signature, with the passkey
    or with the setup key from sign-up. The setup key approves only these Party setup commands of
    the owner's own account. A key never reaches this route.
-5. `GET /v2/accounts/{accountId}/party` again. Continue only when `status` is `active`.
+5. `GET /v2/accounts/{accountId}/party` again. Continue with legacy bridge flows only when `status`
+   is `active`.
 
 There is no Party selector and no caller-supplied Party id. There is no route that binds a Party
 before login; the binding requires the bearer from step 2.
 
 ## Step 6: explicit permission before any money action
 
-Only after steps 0 to 5 pass, and only on an explicit owner instruction naming the action:
+Only after steps 0 to 4 pass (plus step 5 only when using a legacy personal-party sweep or bridge
+route), and only on an explicit owner instruction naming the action:
 
 1. `POST /v2/orders/preview` with the intended order. It reserves nothing and needs no
    `Idempotency-Key`.
@@ -244,8 +278,12 @@ Only after steps 0 to 5 pass, and only on an explicit owner instruction naming t
    limit orders, and `clientOrderId`). The response is accepted for asynchronous processing; watch
    `account.orders` on the WebSocket for the outcome.
 
-Deposits and withdrawals are owner-signed DFNS actions and need separate explicit permission. See
-the funding section of [CAPABILITIES.md](CAPABILITIES.md).
+Direct Omnibus deposits (`GET /v2/accounts/{accountId}/deposit-address`) require the exact
+10-digit numeric `memo` alongside `custodyPartyId`; omitting or mistyping the memo causes permanent
+loss of funds. Withdrawals (`POST /v2/withdrawals` with `destinationPartyId`) and off-chain
+internal transfers (`POST /v2/accounts/{accountId}/internal-transfers/challenge` then
+`POST /v2/accounts/{accountId}/internal-transfers`) require separate explicit owner permission (and
+owner passkey approval where required). See the funding section of [CAPABILITIES.md](CAPABILITIES.md).
 
 ## Limits and errors
 

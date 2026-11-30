@@ -107,7 +107,7 @@ From [for-agents](https://docs.edel.finance/developers/accounts/for-agents):
 > `fundingPaidAtoms` is cumulative funding paid per episode. It is not per-payment funding
 > history; the API does not serve that ledger, and this tool never invents payment rows.
 
-## Deposits, withdrawals and listing requests
+## Deposits, withdrawals, internal transfers and listing requests
 
 A key with the opt-in `funding` scope starts, reads and advances funding flows. It never signs.
 When the owner must sign, the answer is `owner_signature_required` and the owner signs in the
@@ -115,19 +115,26 @@ browser. Each money action needs separate owner permission.
 
 | Capability | MCP tool | REST route | Scope | Docs |
 | --- | --- | --- | --- | --- |
+| Unified Omnibus Canton deposit address and required 10-digit memo (`USDCx` and listed Spot tokens) | REST only | `GET /v2/accounts/{accountId}/deposit-address` | `read` or `funding` (check live contract) | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| Deposit and withdrawal fee schedule (CCXT shape, venue + dynamic Canton network fee) | REST only | `GET /v2/fees/withdrawals` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Test funds (Development only) | `edel_faucet_grant` | `POST /v2/accounts/{accountId}/faucet-grant` | `funding` | [for-agents](https://docs.edel.finance/developers/accounts/for-agents) |
 | Funding intents | `edel_funding_intents` | `GET /v2/accounts/{accountId}/local-signing-funding-intents` | `funding` | same |
 | xReserve deposit inputs (USDC bridged to USDCx) | `edel_xreserve_deposit` | `GET /v2/accounts/{accountId}/xreserve-deposit` | see the route | same |
-| Start a deposit | `edel_deposit` | `POST /v2/accounts/{accountId}/deposits` | `funding` | same |
-| Advance a deposit | `edel_deposit_confirm` | `POST /v2/accounts/{accountId}/deposits/confirm` | `funding` | same |
-| Request a withdrawal | `edel_withdraw` | `GET /v2/accounts/{accountId}/party`, `POST /v2/withdrawals` | `funding` | same |
-| Read a withdrawal | `edel_withdrawal` | `GET /v2/withdrawals/{withdrawalId}` | `funding` | same |
-| Advance a withdrawal | `edel_withdrawal_confirm` | `POST /v2/withdrawals/{withdrawalId}/confirm` | `funding` | same |
-| Settle a withdrawal | `edel_withdrawal_settle` | `GET /v2/withdrawals/{withdrawalId}`, `POST /v2/withdrawals/{withdrawalId}/authorize` | `funding` | same |
-| Transfer history | `edel_transfers` | `GET /v2/accounts/{accountId}/transfers` | `funding` | same |
+| Start a legacy personal-Party deposit sweep (`fundingIntentId`, `inboundInstructionId`, or `amount` + `requestId`) | `edel_deposit` | `POST /v2/accounts/{accountId}/deposits` | `funding` | same |
+| Advance a deposit (`depositId` or `conversionId`) | `edel_deposit_confirm` | `POST /v2/accounts/{accountId}/deposits/confirm` | `funding` | same |
+| Request a 1-hop direct withdrawal (`asset`, `amount`, optional external `destinationPartyId`, `requestId`, optional `accountId`) | `edel_withdraw` | `POST /v2/withdrawals` | `funding` | same |
+| Read a withdrawal (`withdrawalId`) | `edel_withdrawal` | `GET /v2/withdrawals/{withdrawalId}` | `funding` | same |
+| Advance a withdrawal (`withdrawalId`, optional `action`: `status` or `initiate`) | `edel_withdrawal_confirm` | `POST /v2/withdrawals/{withdrawalId}/confirm` | `funding` | same |
+| Settle a withdrawal (`withdrawalId`) | `edel_withdrawal_settle` | `GET /v2/withdrawals/{withdrawalId}`, `POST /v2/withdrawals/{withdrawalId}/authorize` | `funding` | same |
+| Transfer history (deposits, withdrawals, `transfer_in`, `transfer_out`, agent and Spot credits) | `edel_transfers` | `GET /v2/accounts/{accountId}/transfers` | `funding` | same |
+| Resolve an off-chain internal transfer recipient (email, `accountId`, or Canton `partyId`) | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers/recipient` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| Issue a passkey challenge for an instant `$0`-fee internal transfer | owner passkey only | `POST /v2/accounts/{accountId}/internal-transfers/challenge` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| Execute an instant `$0`-fee off-chain internal transfer (`transfer_in` / `transfer_out`) | owner passkey only | `POST /v2/accounts/{accountId}/internal-transfers` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| List sent and received off-chain internal transfers | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| Manage saved internal transfer contacts | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers/contacts`, `PUT /v2/accounts/{accountId}/internal-transfers/contacts`, `DELETE /v2/accounts/{accountId}/internal-transfers/contacts` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Deposit route admission of the account (CCXT shape) | `edel_deposit_capabilities` | `GET /v2/accounts/{accountId}/deposit-capabilities` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Cross-chain swap quote for a deposit or a withdrawal | `edel_squid_quote` | `POST /v2/accounts/{accountId}/squid-quote` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
-| Send a completed withdrawal on to another Canton Party the owner names | `edel_withdrawal_party_transfer` | `POST /v2/withdrawals/{withdrawalId}/party-transfer` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+| Send a completed personal-Party withdrawal on to another Canton Party (`withdrawalId`, `receiverPartyId` or `squidSwap`, `requestId`) | `edel_withdrawal_party_transfer` | `POST /v2/withdrawals/{withdrawalId}/party-transfer` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Completed treasury credits with their payout reason | `edel_treasury_credits` | `GET /v2/accounts/{accountId}/treasury-credits` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Pending fee-share payout offers | `edel_fee_share_offers` | `GET /v2/accounts/{accountId}/fee-share-offers` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Read or start the acceptance of a fee-share offer | `edel_fee_share_accept` | `POST /v2/accounts/{accountId}/fee-share-offers/{offerId}/accept` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
@@ -136,16 +143,39 @@ browser. Each money action needs separate owner permission.
 | Read deposit status for a listing request | `edel_listing_request_deposit` | `GET /v2/accounts/{accountId}/listing-requests/{requestId}/deposit` | `read` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Confirm deposit for a listing request | `edel_listing_request_deposit_confirm` | `POST /v2/accounts/{accountId}/listing-requests/{requestId}/deposit/confirm` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 
-Which deposit path a venue offers is in its live contract and in
+Which funding rail a venue offers is in its live contract and in
 [for-humans](https://docs.edel.finance/developers/accounts/for-humans):
 
-- Development: test funds with `edel_faucet_grant`.
-- Where the collateral is USDCx: `edel_deposit` moves an exact amount of the USDCx the owner's
-  Party already holds, then `edel_deposit_confirm` advances it. The owner signs once.
-- USDC from Ethereum through Circle's xReserve bridge: `edel_xreserve_deposit` returns where the
-  Party stands with the bridge and, once the bridge agreement exists, the deposit inputs for that
-  venue. The USDC becomes USDCx only after the owner signs the mint
-  (`POST /v2/accounts/{accountId}/xreserve-deposit/mint`) in the browser. A key never reaches it.
+- **Unified Omnibus Canton deposits (default rail, `$0` fee, 1-step instant credit):** call
+  `GET /v2/accounts/{accountId}/deposit-address` (or
+  `GET /v2/organizations/{organizationId}/mother-account/deposit-address` for a Business Mother
+  Account). It returns `custodyPartyId`, the account's dedicated 10-digit numeric Luhn-checked
+  `memo`, `supportedAssets` (`USDCx` and listed Spot tokens), `feeUsd: "0"`, and
+  `routing: "direct_custody_memo"`. No personal Canton Party setup is needed. Send `USDCx` or any
+  listed Spot token directly on Canton to `custodyPartyId` with that exact 10-digit `memo`.
+  **Warning:** both the address and the exact 10-digit memo are required to credit the deposit;
+  omitting the memo or entering an incorrect one causes permanent loss of funds.
+- **Direct 1-hop withdrawals (`USDCx` and listed Spot tokens):** call `POST /v2/withdrawals` (or
+  MCP `edel_withdraw`) with `asset`, `amount`, and an explicit external `destinationPartyId`
+  (`hint::1220` plus 64 lowercase hex characters). Works directly for Omnibus accounts
+  (`party_id = null`) without personal Canton Party onboarding, as well as accounts with a
+  personal Party. Withdrawals incur the venue fee plus the dynamic Canton network fee quoted by
+  `GET /v2/fees/withdrawals`. Omitting `destinationPartyId` pays out only to an account that
+  already has an active personal Canton Party. External withdrawals from sub-accounts are refused.
+- **Off-chain internal transfers (`transfer_in` / `transfer_out`, instant `$0` fee):** move
+  collateral or listed Spot tokens between active Edel accounts directly inside the matching engine
+  with zero Canton transaction. Resolve the recipient with
+  `GET /v2/accounts/{accountId}/internal-transfers/recipient`, request a passkey challenge with
+  `POST /v2/accounts/{accountId}/internal-transfers/challenge`, and submit the signed proof to
+  `POST /v2/accounts/{accountId}/internal-transfers`. Requires a passkey-authenticated human
+  session; API keys receive `403 passkey_required`.
+- **Development test funds:** `edel_faucet_grant` (`POST /v2/accounts/{accountId}/faucet-grant`).
+- **Legacy personal-Party sweeps and external bridges:** `edel_deposit` + `edel_deposit_confirm`
+  sweep `USDCx` held on an account's personal Canton Party (`Move to trading account`), which
+  incurs a dynamic Canton network fee and requires meeting the minimum deposit amount. External
+  bridges (`edel_squid_quote` for Squid Router and `edel_xreserve_deposit` for Circle xReserve)
+  deliver to the account's personal Canton Party; for Circle xReserve, USDC becomes `USDCx` only
+  after the owner signs `POST /v2/accounts/{accountId}/xreserve-deposit/mint` in the browser.
 
 ## Strategy agents
 
@@ -208,22 +238,33 @@ A deployment runs on one to three listed markets: send `marketSelection` with ex
 `marketIds`, or `auto` to let the named model pick and record its reason. The owner watches
 deployments live on the `account.agents` realtime channel.
 
-## Organizations and partners (REST `/v2`)
+## Business API: Organizations and partners (REST `/v2`)
 
-Partner organizations authenticate with an organization API key (`GET /v2/organization-key`) to
-manage sub-accounts, internal transfers, mother balances, listing requests and market analytics.
-Read each route description in the live `GET <REST origin>/openapi.json` for required headers and
-scopes.
+Partner organizations authenticate with an organization API key (`edel_ok_...`, verified through
+`GET /v2/organization-key`) or a partner session to manage their Mother Account, sub-accounts,
+instant off-chain mother/sub-account transfers, keys, listing requests and market analytics. Read
+each route description in the live `GET <REST origin>/openapi.json` for required headers and
+permissions.
 
-- Organization key and profile: `GET /v2/organization-key`, `GET /v2/organizations/{organizationId}`,
-  `GET /v2/organizations/{organizationId}/members`
-- Sub-accounts and transfers: `GET /v2/organizations/{organizationId}/sub-accounts`,
-  `POST /v2/organizations/{organizationId}/sub-accounts`,
-  `GET /v2/organizations/{organizationId}/transfers`,
-  `POST /v2/organizations/{organizationId}/transfers`,
+- Organization key, keys and profile: `GET /v2/organization-key`, `GET /v2/partner/organizations`,
+  `GET /v2/organizations/{organizationId}`, `GET /v2/organizations/{organizationId}/members`,
+  `GET /v2/organizations/{organizationId}/fee-tier`, `GET /v2/organizations/{organizationId}/keys`,
+  `POST /v2/organizations/{organizationId}/keys`,
+  `POST /v2/organizations/{organizationId}/keys/{keyId}/revoke`
+- Mother Account Omnibus deposit address and balances:
+  `GET /v2/organizations/{organizationId}/mother-account/deposit-address` (partner session; returns
+  `custodyPartyId`, the Mother Account's dedicated 10-digit numeric `memo`, and `supportedAssets`
+  for 0-fee, 1-step direct Canton deposits; organization API keys call
+  `GET /v2/accounts/{accountId}/deposit-address` directly),
   `GET /v2/organizations/{organizationId}/mother-balance`,
   `GET /v2/organizations/{organizationId}/deposits`,
   `GET /v2/organizations/{organizationId}/funding`
+- Sub-accounts and off-chain internal transfers: `GET /v2/organizations/{organizationId}/sub-accounts`,
+  `POST /v2/organizations/{organizationId}/sub-accounts`,
+  `DELETE /v2/organizations/{organizationId}/sub-accounts/{subAccountId}`,
+  `GET /v2/organizations/{organizationId}/transfers`,
+  `POST /v2/organizations/{organizationId}/transfers` (moves funds between the Mother Account and
+  sub-accounts off-chain; external deposits and withdrawals are refused directly on sub-accounts)
 - Listing requests and analytics: `GET /v2/organizations/{organizationId}/listing-requests`,
   `POST /v2/organizations/{organizationId}/listing-requests`,
   `GET /v2/organizations/{organizationId}/market-analytics`
@@ -249,11 +290,13 @@ cover these:
 > The API refuses every API key on this route with 403 passkey_required; widening the key
 > allowlist is an owner security decision.
 
-The routes in those rows include login and registration, Party binding
+The routes in those rows include login and registration, optional personal Party binding
 (`POST /v2/accounts/{accountId}/party` and its `complete` and `consent` routes), agent approval,
 API key listing and revocation, adding a passkey (`POST /v2/accounts/{accountId}/passkeys`),
-the xReserve mint, affiliate earnings and profile, and favorites. Do not try to reach them with a
-key.
+user-to-user off-chain internal transfer challenges and execution
+(`POST /v2/accounts/{accountId}/internal-transfers/challenge` and
+`POST /v2/accounts/{accountId}/internal-transfers`), the xReserve mint, affiliate earnings and
+profile, and favorites. Do not try to reach them with a key.
 
 ## Realtime tickets
 

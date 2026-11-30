@@ -1,9 +1,9 @@
 ---
 name: edel-markets
-description: "Trigger: Edel, Edel PERPS, Edel Spot, Edel markets, edel-api, perpetuals, spot, Canton perps, Edel MCP, edel_ tools, Edel agent, Edel MainNet, Pine strategy, backtest, paper agent, live agent, Edel deposit, Edel order, Edel account, Edel partner, Edel organization. Use every public Edel v2 capability (Spot, Perps, Common, Organizations, REST, CCXT, WebSockets, MCP, strategy agents, funding) from the live docs, never from memory."
+description: "Trigger: Edel, Edel PERPS, Edel Spot, Edel markets, edel-api, perpetuals, spot, Canton perps, Edel MCP, edel_ tools, Edel agent, Edel MainNet, Pine strategy, backtest, paper agent, live agent, Edel deposit, Omnibus deposit, Edel withdraw, internal transfer, Edel order, Edel account, Edel partner, Edel organization, Business API. Use every public Edel v2 capability (Spot, Perps, Common, Organizations, REST, CCXT, WebSockets, MCP, strategy agents, Omnibus funding, internal transfers) from the live docs, never from memory."
 metadata:
   author: "Edel-Finance"
-  version: "2.3"
+  version: "2.4"
 ---
 
 ## Activation Contract
@@ -57,19 +57,24 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
 ## Execution Steps
 
 1. Pick the venue with the owner. Read its `/openapi.json` and `GET /v2/auth/capabilities`.
-2. Complete AUTH.md with the human: identity, key or login, account id, reads.
+2. Complete AUTH.md with the human: identity, key (trader or organization `edel_ok_...`) or login,
+   account id, reads.
 3. Find the capability in [CAPABILITIES.md](CAPABILITIES.md). Open its docs page and its route
    description in the live contract.
-4. Reads first. Before any money action, require an `active` Party binding and owner permission.
+4. Reads first. Before any money action, require explicit owner permission. Omnibus accounts
+   deposit (`GET /v2/accounts/{accountId}/deposit-address`), trade, transfer internally, and
+   withdraw directly to an external Canton Party ID (`destinationPartyId`) without personal Canton
+   Party onboarding; require an `active` personal Party binding only for legacy personal-party
+   sweeps or external bridges (Squid Router, Circle xReserve).
 
 ## Output Contract
 
-Report the venue, the docs page and route used, Party status, the owner instruction behind
-each write, and `requestId` for every failure.
+Report the venue, the docs page and route used, funding rail or Party status when relevant, the
+owner instruction behind each write, and `requestId` for every failure.
 
 ## References
 
-- [AUTH.md](AUTH.md): origins, identity, API key, login and Party binding order.
+- [AUTH.md](AUTH.md): origins, identity, trader and organization API keys, login and optional Party binding.
 - [CAPABILITIES.md](CAPABILITIES.md): every public capability with its tool, route, scope and docs page.
 - [TOOLS.md](TOOLS.md): the generated list of every public MCP tool and its live REST operations.
 - `mcp/README.md` at the repository root: the public MCP per environment and its API key setup.
