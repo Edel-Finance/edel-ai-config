@@ -228,19 +228,23 @@ scripts/smoke.sh mainnet testnet development
 
 ## Onboarding for direct API use
 
-Do these steps in order. Steps 2 and 4 need a human with a browser and a passkey. An agent cannot
-complete them alone.
+Do these steps in order. Step 2 (and optional step 4, only for legacy personal-party sweeps or
+external bridges) needs a human with a browser and a passkey. An agent cannot complete them alone.
 
 1. Install the skill or plugin with the commands above.
 2. Read [skills/edel-markets/AUTH.md](skills/edel-markets/AUTH.md). Create or reuse your signing
-   identity (passkey plus delegated signing key), then log in. Login returns a bearer token. The
-   agent keeps it in memory and never prints it.
+   identity (passkey plus delegated signing key), then log in, or authenticate with an approved
+   trader or Business API organization key (`edel_ok_...`). The agent keeps credentials in memory
+   and never prints them.
 3. Let the agent run the read-only sanity check in AUTH.md: capabilities, account id, markets,
-   account snapshot. Reads need only the bearer.
-4. Before any trade, the agent checks your Canton Party binding. If it is already `active`, it is
-   reused. If not, you approve each passkey prompt yourself to complete secure setup.
-5. Give the agent explicit permission for each order. The skill refuses to place, cancel, deposit
-   or withdraw without it.
+   account snapshot. Reads need only the bearer or key.
+4. Deposit via the unified Omnibus Canton rail (`GET /v2/accounts/{accountId}/deposit-address`,
+   `$0` deposit fee, 1-step credit using `custodyPartyId` and your required 10-digit `memo`) and
+   withdraw directly in 1 hop to any external Canton Party ID (`destinationPartyId`). Personal
+   Canton Party setup is optional and only required for legacy personal-party sweeps or external
+   bridges (Squid Router, Circle xReserve).
+5. Give the agent explicit permission for each order, transfer, deposit or withdrawal. The skill
+   refuses to write without it.
 
 A key expires (24 hours by default, 7 days at most). Approve a fresh key when the server answers
 `401` with `nextTool: edel_connect`.

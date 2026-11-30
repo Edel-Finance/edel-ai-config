@@ -53,8 +53,9 @@ Read [Coding standards](CODING_STANDARDS.md) for review judgments. The safety ru
   in any file, example, commit or log. Examples hold credentials in memory only and print only
   status, booleans, `code`, `retryable` and `requestId`. Never put a credential on a command line.
 - Authentication comes first. Every public trading skill must require the AUTH.md order: capabilities, signing
-  identity, login, account id, reads, then an `active` Canton Party binding before any trade,
-  then explicit owner permission per money action.
+  identity (or organization API key), login, account id, reads, optional personal Canton Party
+  binding only when using legacy sweeps or external bridges, then explicit owner permission per
+  money action.
 - A Canton Party binding is not the signing identity. Registration creates the passkey and the
   delegated signing key; secure setup binds the Party. Say which one you mean.
 - Never describe a passkey or DFNS User Action as something an agent completes unattended. A human
