@@ -12,11 +12,12 @@ Three things are easy to confuse:
   Canton deposits (`USDCx` and listed Spot tokens) through the venue's omnibus custody Party plus
   its dedicated 10-digit numeric deposit memo (`GET /v2/accounts/{accountId}/deposit-address`),
   trade Spot and Perps, perform off-chain internal transfers, and withdraw directly in 1 hop to
-  any external Canton Party ID (`destinationPartyId`), with no personal Canton Party required.
-- **Personal Canton Party binding (optional, legacy sweeps and external bridges).** An on-ledger
-  personal Party bound to the Edel account through secure setup. Standard Omnibus accounts do not
-  need one; it is only needed for legacy personal-party sweeps (`Move to trading account`) or
-  external bridge routes (Squid Router, Circle xReserve) that deliver to a personal Party.
+  any external Canton Party ID (`destinationPartyId`) or any Squid-supported EVM chain (`squidSwap`,
+  `USDCx` collateral), with no personal Canton Party required.
+- **Personal Canton Party binding (optional, legacy sweeps and personal-party bridges).** An
+  on-ledger personal Party bound to the Edel account through secure setup. Standard Omnibus
+  accounts do not need one; it is only needed for legacy personal-party sweeps (`Move to trading
+  account`) or personal-party bridge routes (such as Circle xReserve).
 
 Public routes and values below come from the generated Edel OpenAPI document. The live document
 at `GET /openapi.json` wins when they disagree.
@@ -224,10 +225,10 @@ for more.
 
 Omnibus accounts (`party_id = null`) do **not** need this step to deposit via Omnibus
 (`GET /v2/accounts/{accountId}/deposit-address`), trade Spot or Perps, send off-chain internal
-transfers, or withdraw directly to an external Canton Party ID (`POST /v2/withdrawals` with
-`destinationPartyId`). Skip straight to step 6 unless the owner specifically wants a legacy
-personal-party sweep (`Move to trading account`) or an external bridge route (Squid Router or
-Circle xReserve) that delivers to a personal Canton Party.
+transfers, or withdraw directly in 1 hop to an external Canton Party ID (`destinationPartyId`) or
+EVM via Squid (`squidSwap`, `USDCx` collateral) on `POST /v2/withdrawals`. Skip straight to step 6
+unless the owner specifically wants a legacy personal-party sweep (`Move to trading account`) or a
+personal-party bridge route (such as Circle xReserve).
 
 When a personal Party is required, check its status first:
 
