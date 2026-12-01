@@ -61,9 +61,10 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
    description in the live contract.
 4. Reads first. Before any money action, require explicit owner permission. Omnibus accounts
    deposit (`GET /v2/accounts/{accountId}/deposit-address`), trade, transfer internally, and
-   withdraw directly to an external Canton Party ID (`destinationPartyId`) without personal Canton
-   Party onboarding; require an `active` personal Party binding only for legacy personal-party
-   sweeps or external bridges (Squid Router, Circle xReserve).
+   withdraw directly to an external Canton Party ID (`destinationPartyId`) or in 1 hop to EVM via
+   Squid Router (`squidSwap`, `USDCx` collateral) without personal Canton Party onboarding; require
+   an `active` personal Party binding only for legacy personal-party sweeps or personal-party
+   bridges (such as Circle xReserve).
 
 ## Output Contract
 
