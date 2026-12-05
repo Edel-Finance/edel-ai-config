@@ -58,6 +58,7 @@ but the TestNet venue does not serve its route today: treat it as unavailable th
 | `edel_create_order` | `POST /v2/spot/order`, `POST /v2/perps/order` |
 | `edel_create_twap_order` | `POST /v2/spot/twap-orders` |
 | `edel_deposit` | `POST /v2/accounts/{accountId}/deposits` |
+| `edel_deposit_address` | `GET /v2/accounts/{accountId}/deposit-address` |
 | `edel_deposit_capabilities` | `GET /v2/accounts/{accountId}/deposit-capabilities` |
 | `edel_deposit_confirm` | `POST /v2/accounts/{accountId}/deposits/confirm` |
 | `edel_edit_order` | `POST /v2/spot/orders/{orderId}/edit`, `POST /v2/perps/orders/{orderId}/edit` |
