@@ -1,16 +1,16 @@
 {
   "name": "edel-ai-config",
-  "description": "Public skills and MCP client configuration for the Edel PERPS API on MainNet, TestNet and Development.",
+  "description": "Public skills and MCP client configuration for the Edel public API on MainNet and TestNet.",
   "owner": {
     "name": "Edel Finance"
   },
   "plugins": [
     {
       "name": "edel",
-      "description": "Public Edel PERPS skill and MCP connection for MainNet, TestNet and Development.",
+      "description": "Public Edel skill and MCP connection for MainNet and TestNet.",
       "version": "1.2.0",
       "source": "./skills",
-      "category": "development"
+      "category": "finance"
     }
   ]
 }

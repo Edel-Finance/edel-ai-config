@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Smoke test for the Edel public MCP servers.
 #
-# Usage: scripts/smoke.sh [mainnet] [testnet] [development]   (default: all three)
+# Usage: scripts/smoke.sh [mainnet] [testnet]   (default: both)
 #
 # Per environment it checks /ready, checks that /mcp refuses a request with no key, and, when the
 # key variable is set, lists the tools and calls the read-only tool edel_markets.
-# The key comes from the environment only (EDEL_MCP_KEY_MAINNET, EDEL_MCP_KEY_TESTNET,
-# EDEL_MCP_KEY_DEVELOPMENT). It
+# The key comes from the environment only (EDEL_MCP_KEY_MAINNET, EDEL_MCP_KEY_TESTNET). It
 # reaches curl on stdin, never on the command line, and is never printed. Output holds only
 # statuses, counts, booleans, the refusal reason and the next tool.
 set +x
@@ -16,7 +15,6 @@ endpoint() {
   case "$1" in
     mainnet) echo "https://mcp.edel-api.xyz" ;;
     testnet) echo "https://mcp-testnet.edel-api.xyz" ;;
-    development) echo "https://mcp-dev.edel-api.xyz" ;;
     *) echo "unknown environment: $1" >&2; exit 2 ;;
   esac
 }
@@ -25,7 +23,6 @@ key_var() {
   case "$1" in
     mainnet) echo "EDEL_MCP_KEY_MAINNET" ;;
     testnet) echo "EDEL_MCP_KEY_TESTNET" ;;
-    development) echo "EDEL_MCP_KEY_DEVELOPMENT" ;;
   esac
 }
 
@@ -128,7 +125,7 @@ smoke() {
 }
 
 envs=("$@")
-[ "${#envs[@]}" -gt 0 ] || envs=(mainnet testnet development)
+[ "${#envs[@]}" -gt 0 ] || envs=(mainnet testnet)
 for env in "${envs[@]}"; do
   smoke "$env"
 done

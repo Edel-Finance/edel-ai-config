@@ -1,7 +1,7 @@
 {
   "name": "edel",
   "version": "1.2.0",
-  "description": "Edel PERPS public API skill plus the public Edel MCP for MainNet, with Development and TestNet as test venues, authenticated with your own API key.",
+  "description": "Edel public API skill plus the public Edel MCP for MainNet and TestNet, authenticated with your own API key.",
   "author": { "name": "Edel Finance" },
   "homepage": "https://docs.edel.finance/developers/accounts/for-agents",
   "repository": "https://github.com/Edel-Finance/edel-ai-config",
@@ -10,13 +10,6 @@
       "type": "string",
       "title": "MainNet MCP API key",
       "description": "Your own Edel API key for MainNet (edel_ak_...), approved with your passkey. Stored in the OS secure credential store. Leave empty to skip MainNet.",
-      "sensitive": true,
-      "required": false
-    },
-    "development_api_key": {
-      "type": "string",
-      "title": "Development MCP API key",
-      "description": "Your own Edel API key for Development (edel_ak_...), approved with your passkey. Stored in the OS secure credential store. Leave empty to skip Development.",
       "sensitive": true,
       "required": false
     },
@@ -33,11 +26,6 @@
       "type": "http",
       "url": "https://mcp.edel-api.xyz/mcp",
       "headers": { "Authorization": "Bearer ${user_config.mainnet_api_key}" }
-    },
-    "edel-development": {
-      "type": "http",
-      "url": "https://mcp-dev.edel-api.xyz/mcp",
-      "headers": { "Authorization": "Bearer ${user_config.development_api_key}" }
     },
     "edel-testnet": {
       "type": "http",

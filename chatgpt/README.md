@@ -13,7 +13,7 @@ This GPT reads public MainNet market data through the REST API. It needs no key 
 4. Ask the GPT for the MainNet markets to test it.
 
 `servers[0].url` is MainNet, the default. To test on TestNet, change it to
-`https://testnet.edel-api.xyz` before you paste. For Development, use `https://dev.edel-api.xyz`.
+`https://testnet.edel-api.xyz` before you paste.
 
 `actions.openapi.json` is a small read-only subset of the live `GET /openapi.json`, because a GPT
 needs only the public reads. The `contract-names` CI check

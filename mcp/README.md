@@ -8,7 +8,6 @@ flow today: `/.well-known/oauth-protected-resource` answers `404`.
 | --- | --- | --- | --- |
 | MainNet (live, real funds) | `https://mcp.edel-api.xyz/mcp` | `EDEL_MCP_KEY_MAINNET` | `edel-mcp-mainnet` |
 | TestNet (test venue) | `https://mcp-testnet.edel-api.xyz/mcp` | `EDEL_MCP_KEY_TESTNET` | `edel-mcp-testnet` |
-| Development (test venue) | `https://mcp-dev.edel-api.xyz/mcp` | `EDEL_MCP_KEY_DEVELOPMENT` | `edel-mcp-development` |
 
 ## Set up
 
@@ -18,7 +17,6 @@ flow today: `/.well-known/oauth-protected-resource` answers `404`.
    ```sh
    scripts/connect.sh mainnet keychain
    scripts/connect.sh testnet keychain
-   scripts/connect.sh development keychain
    ```
 
    The default scope is `read`. Pass a third argument such as `read,trade` only when you need it.
@@ -33,7 +31,6 @@ flow today: `/.well-known/oauth-protected-resource` answers `404`.
    ```sh
    export EDEL_MCP_KEY_MAINNET="$(security find-generic-password -a "$USER" -s edel-mcp-mainnet -w 2>/dev/null)"
    export EDEL_MCP_KEY_TESTNET="$(security find-generic-password -a "$USER" -s edel-mcp-testnet -w 2>/dev/null)"
-   export EDEL_MCP_KEY_DEVELOPMENT="$(security find-generic-password -a "$USER" -s edel-mcp-development -w 2>/dev/null)"
    ```
 
 3. Copy the entries from [servers.json](servers.json) into your client's MCP config. The file uses
@@ -45,7 +42,7 @@ flow today: `/.well-known/oauth-protected-resource` answers `404`.
 ## Smoke test
 
 ```sh
-scripts/smoke.sh mainnet testnet development
+scripts/smoke.sh mainnet testnet
 ```
 
 Per environment it reads `/ready`, checks that `/mcp` refuses a request with no key (`401` with

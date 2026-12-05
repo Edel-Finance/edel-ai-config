@@ -1,7 +1,7 @@
 {
   "name": "edel",
   "version": "1.2.0",
-  "description": "Public skills and MCP client configuration for the Edel PERPS API on MainNet, TestNet and Development.",
+  "description": "Public skills and MCP client configuration for the Edel public API on MainNet and TestNet.",
   "author": {
     "name": "Edel Finance"
   },

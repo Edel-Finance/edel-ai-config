@@ -42,9 +42,8 @@ this table disagree, the docs page wins.
 | --- | --- | --- | --- |
 | MainNet (live, real funds) | `https://mainnet.edel-api.xyz` | `wss://realtime-mainnet.edel-api.xyz/streams/v1/ws` | `https://mcp.edel-api.xyz/mcp` |
 | TestNet (test venue) | `https://testnet.edel-api.xyz` | `wss://realtime-testnet.edel-api.xyz/streams/v1/ws` | `https://mcp-testnet.edel-api.xyz/mcp` |
-| Development (test venue) | `https://dev.edel-api.xyz` | `wss://realtime-dev.edel-api.xyz/streams/v1/ws` | `https://mcp-dev.edel-api.xyz/mcp` |
 
-MainNet moves real money. Use TestNet or Development to test a client. The MainNet trade app is
+MainNet moves real money. Use TestNet to test a client. The MainNet trade app is
 <https://markets.edel.finance>.
 
 The docs say an MCP endpoint must be provisioned and verified by the venue's rollout. If an
@@ -167,8 +166,8 @@ or through `POST /v2/organizations/{organizationId}/keys`.
 
 ## Passkeys belong to one venue
 
-Each venue has its own passkey relying party. A passkey made on TestNet never signs on
-Development, and one made on a retired address signs nowhere. Read them with `edel_passkeys` (or
+Each venue has its own passkey relying party. A passkey made on TestNet never signs on MainNet,
+and one made on a retired address signs nowhere. Read them with `edel_passkeys` (or
 `GET /v2/accounts/{accountId}/passkeys`): each has a `status` of `usable_here`,
 `other_relying_party` or `inactive`. `edel_me` (`GET /v2/me`) returns the same list inside the
 owner's whole profile; a section it cannot read is null and named in `unavailable`.
@@ -250,7 +249,7 @@ The response reports `status` in `not_started`, `generated`, `signing`, `submitt
 User Action that the owner approves with the passkey.
 
 1. `POST /v2/accounts/{accountId}/party` with the bearer. The venue resolves the owner's delegated
-   signing key and returns one or more passkey challenges. Development returns three. An already
+   signing key and returns one or more passkey challenges. An already
    active account returns its binding with no new challenges. No `Idempotency-Key` is needed.
 2. **Human:** approve every challenge in the browser, in order.
 3. `POST /v2/accounts/{accountId}/party/complete` with the signed proofs.

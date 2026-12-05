@@ -8,7 +8,7 @@ fields, statuses and error codes live there. Do not copy them from here or from 
 The CI check in this repo fails when a tool named here is missing from the live MCP tools docs
 page (<https://docs.edel.finance/developers/mcp/tools>) or a route named here is missing from the
 live TestNet `GET /openapi.json`. A capability that is absent from the live contract of your venue
-is unavailable there. MainNet, TestNet and Development can serve different route sets: read the
+is unavailable there. MainNet and TestNet can serve different route sets: read the
 `/openapi.json` of the venue you use.
 
 Docs root: <https://docs.edel.finance/developers/overview>.
@@ -17,8 +17,10 @@ Docs root: <https://docs.edel.finance/developers/overview>.
 
 | Surface | What it is | Docs |
 | --- | --- | --- |
-| REST `/v2` | The public API for Spot, Perps, Common and Organizations/Partners (CCXT wire shape). | <https://docs.edel.finance/developers/rest-reference> |
-| WebSockets | Live market and account channels. Needs a realtime ticket. | <https://docs.edel.finance/developers/realtime-reference> |
+| REST `/v2` | The public API for Spot, Perps, Swaps (RFQ), Common and Organizations/Partners (CCXT wire shape). | <https://docs.edel.finance/developers/rest-reference> |
+| Swaps / RFQ | Firm short-lived Spot swap quotes (`/v2/swaps/*`) with CIP-0112 V2 atomic settlement and realtime channels. | <https://docs.edel.finance/developers/swaps> |
+| WebSockets | Live market, swap and account channels (canonical Protobuf: `realtime-streams.proto`). Needs a realtime ticket for private channels. | <https://docs.edel.finance/developers/realtime-reference> |
+| Official SDKs & Swap Widget | TypeScript (`@edel-finance/sdk`), Python (`edel-finance`), Rust (`edel-sdk` on `buffa`), and `@edel-finance/swap-widget` (React / Web Component / iframe). | [SWAPS_AND_SDKS.md](SWAPS_AND_SDKS.md) |
 | MCP | Hosted tools over the public `/v2` API with an approved API key. | <https://docs.edel.finance/developers/mcp/tools> |
 
 MCP tools return snapshots, not a feed. The docs say: "For live market and account updates,
@@ -57,7 +59,7 @@ tools. The server fills `accountId` from the key.
 | Order book for Spot or Perps (CCXT shape) | `edel_fetch_order_book` | `GET /v2/spot/markets/{symbol}/book`, `GET /v2/perps/markets/{symbol}/book` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Single market ticker for Spot or Perps (CCXT shape) | `edel_fetch_ticker` | `GET /v2/spot/markets/{symbol}/stats`, `GET /v2/perps/markets/{symbol}/stats` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Tickers for Spot or Perps markets (CCXT shape) | `edel_fetch_tickers` | `GET /v2/spot/tickers`, `GET /v2/perps/tickers` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
-| Ticker snapshots for all or selected markets (CCXT shape) | `edel_market_tickers` | `GET /v2/tickers` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+| Ticker snapshots for all or selected markets (CCXT shape, includes `info.tradeCount24h`) | `edel_market_tickers` | `GET /v2/tickers` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Recent public trades for Spot or Perps (CCXT shape) | `edel_fetch_trades` | `GET /v2/spot/markets/{symbol}/trades`, `GET /v2/perps/markets/{symbol}/trades` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Recent public trades of one market (CCXT shape) | `edel_market_trades` | `GET /v2/markets/{symbol}/trades` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | OHLCV candles for Spot or Perps (CCXT shape) | `edel_fetch_ohlcv` | `GET /v2/spot/markets/{symbol}/candles`, `GET /v2/perps/markets/{symbol}/candles` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
@@ -117,7 +119,7 @@ browser. Each money action needs separate owner permission.
 | --- | --- | --- | --- | --- |
 | Unified Omnibus Canton deposit address and required 10-digit memo (`USDCx` and listed Spot tokens) | REST only | `GET /v2/accounts/{accountId}/deposit-address` | `read` or `funding` (check live contract) | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Deposit and withdrawal fee schedule (CCXT shape, venue + dynamic Canton network fee) | REST only | `GET /v2/fees/withdrawals` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
-| Test funds (Development only) | `edel_faucet_grant` | `POST /v2/accounts/{accountId}/faucet-grant` | `funding` | [for-agents](https://docs.edel.finance/developers/accounts/for-agents) |
+| Test funds (TestNet only) | `edel_faucet_grant` | `POST /v2/accounts/{accountId}/faucet-grant` | `funding` | [for-agents](https://docs.edel.finance/developers/accounts/for-agents) |
 | Funding intents | `edel_funding_intents` | `GET /v2/accounts/{accountId}/local-signing-funding-intents` | `funding` | same |
 | xReserve deposit inputs (USDC bridged to USDCx) | `edel_xreserve_deposit` | `GET /v2/accounts/{accountId}/xreserve-deposit` | see the route | same |
 | Start a legacy personal-Party deposit sweep (`fundingIntentId`, `inboundInstructionId`, or `amount` + `requestId`) | `edel_deposit` | `POST /v2/accounts/{accountId}/deposits` | `funding` | same |
@@ -180,7 +182,7 @@ Which funding rail a venue offers is in its live contract and in
   `GET /v2/organizations/{organizationId}/mother-account/transfers` include nullable per-token
   `balanceBefore`, `balanceAfter`, `balanceBeforeAtoms`, and `balanceAfterAtoms` across `USDCx` and
   listed Spot tokens.
-- **Development test funds:** `edel_faucet_grant` (`POST /v2/accounts/{accountId}/faucet-grant`).
+- **TestNet test funds:** `edel_faucet_grant` (`POST /v2/accounts/{accountId}/faucet-grant`).
 - **Legacy personal-Party sweeps and external bridges:** `edel_deposit` + `edel_deposit_confirm`
   sweep `USDCx` held on an account's personal Canton Party (`Move to trading account`), which
   incurs a dynamic Canton network fee and requires meeting the minimum deposit amount. Circle
@@ -197,8 +199,7 @@ From the `agents` scope row of [for-agents](https://docs.edel.finance/developers
 > agents simulate fills without placing orders or moving funds. Live agents trade from their own
 > bound agent account, never the owner account, and only where the venue enables live agents;
 > elsewhere a live deployment answers 400 `invalid_request`. Funding requires the separate
-> `funding` scope and any required owner signature in the browser. Available on TestNet and
-> Development only.
+> `funding` scope and any required owner signature in the browser. Available on TestNet only.
 
 Quote the current row before you deploy. Do not restate it from this file.
 
@@ -291,6 +292,37 @@ permissions.
   `POST /v2/organizations/{organizationId}/listing-requests`,
   `GET /v2/organizations/{organizationId}/market-analytics`
 
+## Swaps / RFQ (REST `/v2`)
+
+Firm short-lived RFQ quotes over Edel Spot liquidity with CIP-0112 V2 atomic settlement (`20s` firm
+quote TTL, `maxSlippageBps` default `100` bps = `1.0%`, `minAmountOutAtoms`, `priceImpactBps`, and
+`>= 120s` lock TTL guard). Full flow and SDK/widget examples live in
+[SWAPS_AND_SDKS.md](SWAPS_AND_SDKS.md).
+
+| Capability | MCP tool | REST route | Scope | Docs |
+| --- | --- | --- | --- | --- |
+| List active Edel Spot swap pairs and live book depth | REST / SDK | `GET /v2/swaps/pairs` | none | [swaps](https://docs.edel.finance/developers/swaps) |
+| Request a firm short-lived swap quote (`20s` TTL, default `maxSlippageBps` `100` = `1.0%`) | REST / SDK | `POST /v2/swaps/quotes` | see the route | [rest-api/swaps](https://docs.edel.finance/developers/rest-api/swaps) |
+| Accept a firm swap quote idempotently (`Idempotency-Key`) | REST / SDK | `POST /v2/swaps/orders` | see the route | [rest-api/swaps](https://docs.edel.finance/developers/rest-api/swaps) |
+| Submit signed CIP-0112 V2 user allocation (`>= 120s` lock TTL guard) | REST / SDK | `POST /v2/swaps/orders/{swapId}/submit` | see the route | [rest-api/swaps](https://docs.edel.finance/developers/rest-api/swaps) |
+| Get live status of a swap order | REST / SDK | `GET /v2/swaps/orders/{swapId}` | see the route | [rest-api/swaps](https://docs.edel.finance/developers/rest-api/swaps) |
+| List swap orders and accrued integrator markup | REST / SDK | `GET /v2/swaps/orders` | see the route | [rest-api/swaps](https://docs.edel.finance/developers/rest-api/swaps) |
+| Get accrued and settled integrator swap markup earnings | REST / SDK | `GET /v2/swaps/earnings` | see the route | [rest-api/swaps](https://docs.edel.finance/developers/rest-api/swaps) |
+
+## Official SDKs and Swap Widget
+
+Prefer the official generated SDKs (`Edel-Finance/edel-sdks`, covering all 399 OpenAPI endpoints
+and 32 AsyncAPI channels across MainNet and TestNet) over ad-hoc clients:
+
+- TypeScript: `@edel-finance/sdk` (`pnpm add @edel-finance/sdk`)
+- Python: `edel-finance` (`pip install edel-finance`)
+- Rust: `edel-sdk` on `buffa` (`cargo add edel-sdk`)
+- Embeddable Swap Widget: `@edel-finance/swap-widget` (React `<EdelSwapWidget />`, Web Component
+  `<edel-swap-widget>`, or 3-line standalone iframe)
+
+See [SWAPS_AND_SDKS.md](SWAPS_AND_SDKS.md) for installation, authentication, automatic
+`Idempotency-Key` injection, WebSocket subscriptions, and embed snippets.
+
 ## Additional `/v2` REST routes
 
 These CCXT `/v2` routes are also served directly over REST (check the live `GET /openapi.json` for
@@ -340,7 +372,12 @@ before you subscribe.
 | `market.*` | Public data of one market | none |
 | `markets.prices` | Prices of all markets in one stream | none |
 | `system.status` | The venue state | none |
+| `swap.quote` | Live indicative and firm RFQ swap quotes ([docs](https://docs.edel.finance/developers/realtime/swap-quote)) | see channel docs |
+| `swap.order` | Live swap order lifecycle and CIP-0112 V2 settlement status ([docs](https://docs.edel.finance/developers/realtime/swap-order)) | realtime ticket |
 | `account.*` | The owner's orders, fills, positions, margin, balances, funding and agents | realtime ticket |
+
+The canonical Protobuf contract for all realtime streams is published at
+<https://docs.edel.finance/v2/contracts/realtime-streams.proto>.
 
 Two fields that a client must not miss, quoted from the AsyncAPI field descriptions:
 
