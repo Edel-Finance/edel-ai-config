@@ -32,8 +32,8 @@ Read [Coding standards](CODING_STANDARDS.md) for review judgments. The safety ru
 - No application code, SDK, MCP server, package manifest, lockfile or dependency. The helpers use
   only `bash`, `curl` and the OS credential tool.
 - MCP configs point only at the public MCP URL of each environment: MainNet
-  (`https://mcp.edel-api.xyz/mcp`), TestNet and Development. Each server has its own key variable.
-  MainNet moves real funds; TestNet and Development stay the test venues.
+  (`https://mcp.edel-api.xyz/mcp`) and TestNet. Each server has its own key variable.
+  MainNet moves real funds; TestNet stays the test venue.
 - MCP auth uses the user's own API key from the OS secure store or an environment variable. Never a
   key in a repo file or on a command line, and never another person's browser session.
 - No copied OpenAPI, AsyncAPI, Postman or realtime contract files. Link to the live docs and the

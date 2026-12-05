@@ -7,13 +7,6 @@
         "Authorization": "Bearer ${EDEL_MCP_KEY_MAINNET}"
       }
     },
-    "edel-development": {
-      "type": "http",
-      "url": "https://mcp-dev.edel-api.xyz/mcp",
-      "headers": {
-        "Authorization": "Bearer ${EDEL_MCP_KEY_DEVELOPMENT}"
-      }
-    },
     "edel-testnet": {
       "type": "http",
       "url": "https://mcp-testnet.edel-api.xyz/mcp",

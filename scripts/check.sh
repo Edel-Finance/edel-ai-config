@@ -63,13 +63,13 @@ expect_refused() {
 }
 
 expect_refused "intervalSeconds injection is refused" "intervalSeconds has an unexpected format" \
-  env FAKE_CASE=interval bash "$root/scripts/connect.sh" development claude
+  env FAKE_CASE=interval bash "$root/scripts/connect.sh" testnet claude
 expect_refused "expiresInSeconds injection is refused" "expiresInSeconds has an unexpected format" \
-  env FAKE_CASE=expires bash "$root/scripts/connect.sh" development claude
+  env FAKE_CASE=expires bash "$root/scripts/connect.sh" testnet claude
 expect_refused "missing connectCode is named" "has no connectCode field" \
-  env FAKE_CASE=missing bash "$root/scripts/connect.sh" development claude
+  env FAKE_CASE=missing bash "$root/scripts/connect.sh" testnet claude
 expect_refused "missing tool names are named" "no result.tools[].name field" \
-  env FAKE_CASE=notools EDEL_MCP_KEY_DEVELOPMENT=fake bash "$root/scripts/smoke.sh" development
+  env FAKE_CASE=notools EDEL_MCP_KEY_TESTNET=fake bash "$root/scripts/smoke.sh" testnet
 
 out=$(PATH="$work/bin:$PATH" FAKE_CASE=nokey EDEL_MCP_KEY_MAINNET='' bash "$root/scripts/smoke.sh" mainnet 2>&1) || true
 if [[ $out == *"no key: HTTP 401 reason=unauthorized nextTool=edel_connect"* ]] && [[ $out != *"config drift"* ]]; then
@@ -83,7 +83,7 @@ expect_refused "mainnet is an accepted connect environment" "has no connectCode 
   env FAKE_CASE=missing bash "$root/scripts/connect.sh" mainnet claude
 
 capture="$work/scopes.json"
-PATH="$work/bin:$PATH" FAKE_CASE=missing FAKE_CAPTURE="$capture" bash "$root/scripts/connect.sh" development claude read,trade >/dev/null 2>&1 || true
+PATH="$work/bin:$PATH" FAKE_CASE=missing FAKE_CAPTURE="$capture" bash "$root/scripts/connect.sh" testnet claude read,trade >/dev/null 2>&1 || true
 if [ "$(cat "$capture")" = '{"clientName":"edel-ai-config","scopes":["read","trade"]}' ]; then
   echo "ok: multiple scopes remain separate quoted values"
 else
@@ -91,7 +91,7 @@ else
   failures=$((failures + 1))
 fi
 rm -f "$capture"
-PATH="$work/bin:$PATH" FAKE_CASE=missing FAKE_CAPTURE="$capture" bash "$root/scripts/connect.sh" development claude ',read,,trade,' >/dev/null 2>&1 || true
+PATH="$work/bin:$PATH" FAKE_CASE=missing FAKE_CAPTURE="$capture" bash "$root/scripts/connect.sh" testnet claude ',read,,trade,' >/dev/null 2>&1 || true
 if [ "$(cat "$capture")" = '{"clientName":"edel-ai-config","scopes":["read","trade"]}' ]; then
   echo "ok: empty separators retain prior scope normalization"
 else
@@ -99,7 +99,7 @@ else
   failures=$((failures + 1))
 fi
 rm -f "$capture"
-PATH="$work/bin:$PATH" FAKE_CASE=missing FAKE_CAPTURE="$capture" bash "$root/scripts/connect.sh" development claude 'read,*' >/dev/null 2>&1 && failures=$((failures + 1))
+PATH="$work/bin:$PATH" FAKE_CASE=missing FAKE_CAPTURE="$capture" bash "$root/scripts/connect.sh" testnet claude 'read,*' >/dev/null 2>&1 && failures=$((failures + 1))
 if [ ! -e "$capture" ]; then
   echo "ok: invalid scope refuses before any request"
 else

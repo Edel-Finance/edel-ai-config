@@ -1,14 +1,15 @@
 ---
 name: edel-markets
-description: "Trigger: any task that reads or trades Spot or Perps on Edel through the public REST v2, WebSocket or MCP API."
+description: "Trigger: any task that reads or trades Spot, Perps or Swaps (RFQ) on Edel through the public REST v2, official SDKs, Swap Widget, WebSocket or MCP API."
 homepage: https://docs.edel.finance/developers/mcp/connect
 ---
 
 ## Activation Contract
 
-Use this skill for any Edel public surface on MainNet, TestNet or Development: Spot, Perps, Common
-and Organizations/Partners over REST `/v2`, CCXT, WebSockets, MCP tools, strategy agents and
-funding. Admin, operator and internal bot-control surfaces are out of scope.
+Use this skill for any Edel public surface on MainNet or TestNet: Spot, Perps, Swaps (RFQ), Common
+and Organizations/Partners over REST `/v2`, official SDKs, CCXT, WebSockets, MCP tools, strategy
+agents, the embeddable Swap Widget and funding. Admin, operator and internal bot-control surfaces
+are out of scope.
 
 ## Source of truth
 
@@ -75,5 +76,6 @@ owner instruction behind each write, and `requestId` for every failure.
 
 - [AUTH.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/AUTH.md): origins, identity, trader and organization API keys, login and optional Party binding.
 - [CAPABILITIES.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/CAPABILITIES.md): every public capability with its tool, route, scope and docs page.
+- [SWAPS_AND_SDKS.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/SWAPS_AND_SDKS.md): Swaps / RFQ endpoints (`/v2/swaps/*`), `swap.quote`/`swap.order` channels, official TypeScript/Python/Rust SDKs, and the embeddable Swap Widget.
 - [TOOLS.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/skills/edel-markets/TOOLS.md): the generated list of every public MCP tool and its live REST operations.
 - [mcp/README.md](https://github.com/Edel-Finance/edel-ai-config/blob/main/mcp/README.md): the public MCP per environment and its API key setup.

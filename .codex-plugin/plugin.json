@@ -1,7 +1,7 @@
 {
   "name": "edel",
   "version": "1.2.0",
-  "description": "Public skills and MCP client configuration for the Edel PERPS API on MainNet, TestNet and Development.",
+  "description": "Public skills and MCP client configuration for the Edel public API on MainNet and TestNet.",
   "author": {
     "name": "Edel Finance",
     "url": "https://edel.finance"
@@ -20,7 +20,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Edel Finance",
-    "shortDescription": "Public skills and MCP client configuration for the Edel PERPS API on MainNet, TestNet and Development.",
+    "shortDescription": "Public skills and MCP client configuration for the Edel public API on MainNet and TestNet.",
     "longDescription": "Install the Edel PERPS public skill and MCP server configuration for market snapshots, account readiness checks, previews and owner-approved orders.",
     "developerName": "Edel Finance",
     "category": "Finance",

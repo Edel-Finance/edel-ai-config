@@ -1,16 +1,17 @@
 ---
 name: edel-markets
-description: "Trigger: Edel, Edel PERPS, Edel Spot, Edel markets, edel-api, perpetuals, spot, Canton perps, Edel MCP, edel_ tools, Edel agent, Edel MainNet, Pine strategy, backtest, paper agent, live agent, Edel deposit, Omnibus deposit, Edel withdraw, internal transfer, Edel order, Edel account, Edel partner, Edel organization, Business API. Use every public Edel v2 capability (Spot, Perps, Common, Organizations, REST, CCXT, WebSockets, MCP, strategy agents, Omnibus funding, internal transfers) from the live docs, never from memory."
+description: "Trigger: Edel, Edel PERPS, Edel Spot, Edel Swaps, Edel RFQ, Edel Swap Widget, @edel-finance/sdk, @edel-finance/swap-widget, edel-finance, edel-sdk, Edel markets, edel-api, perpetuals, spot, swaps, Canton perps, Edel MCP, edel_ tools, Edel agent, Edel MainNet, Pine strategy, backtest, paper agent, live agent, Edel deposit, Omnibus deposit, Edel withdraw, internal transfer, Edel order, Edel account, Edel partner, Edel organization, Business API. Use every public Edel v2 capability (Spot, Perps, Swaps/RFQ, Common, Organizations, REST, official SDKs, Swap Widget, CCXT, WebSockets, MCP, strategy agents, Omnibus funding, internal transfers) from the live docs, never from memory."
 metadata:
   author: "Edel-Finance"
-  version: "2.4"
+  version: "2.5"
 ---
 
 ## Activation Contract
 
-Use this skill for any Edel public surface on MainNet, TestNet or Development: Spot, Perps, Common
-and Organizations/Partners over REST `/v2`, CCXT, WebSockets, MCP tools, strategy agents and
-funding. Admin, operator and internal bot-control surfaces are out of scope.
+Use this skill for any Edel public surface on MainNet or TestNet: Spot, Perps, Swaps (RFQ), Common
+and Organizations/Partners over REST `/v2`, official SDKs, CCXT, WebSockets, MCP tools, strategy
+agents, the embeddable Swap Widget and funding. Admin, operator and internal bot-control surfaces
+are out of scope.
 
 ## Source of truth
 
@@ -77,5 +78,6 @@ owner instruction behind each write, and `requestId` for every failure.
 
 - [AUTH.md](AUTH.md): origins, identity, trader and organization API keys, login and optional Party binding.
 - [CAPABILITIES.md](CAPABILITIES.md): every public capability with its tool, route, scope and docs page.
+- [SWAPS_AND_SDKS.md](SWAPS_AND_SDKS.md): Swaps / RFQ endpoints (`/v2/swaps/*`), `swap.quote`/`swap.order` channels, official TypeScript/Python/Rust SDKs, and the embeddable Swap Widget.
 - [TOOLS.md](TOOLS.md): the generated list of every public MCP tool and its live REST operations.
 - `mcp/README.md` at the repository root: the public MCP per environment and its API key setup.
