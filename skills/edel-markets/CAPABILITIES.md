@@ -65,6 +65,7 @@ key with the required permissions. For an organization key, select the intended 
 | OHLCV candles for Spot or Perps (CCXT shape) | `edel_fetch_ohlcv` | `GET /v2/spot/markets/{symbol}/candles`, `GET /v2/perps/markets/{symbol}/candles` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Candles | `edel_candles` | `GET /v2/markets/{symbol}/candles` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Venue open interest, 24h volume and mean funding rates per settlement asset | `edel_venue_totals` | `GET /v2/venue/totals` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+| Settled funding rates for one Perps market | `edel_fetch_funding_rate_history` | `GET /v2/perps/markets/{symbol}/funding-rate-history` | none for REST | [Funding rates](https://docs.edel.finance/developers/rest/perps/fetch-funding-rate-history) |
 | Venue collateral units (CCXT shape) | `edel_venue_collateral` | `GET /v2/venue/collateral` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Candidate markets | `edel_candidate_markets` | `GET /v2/market-data/candidate-markets` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Leaderboard | `edel_leaderboard` | `GET /v2/leaderboard` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
@@ -110,6 +111,8 @@ before any retry. A new key can commit funds again.
 | Fetch open Spot or Perps orders (CCXT shape) | `edel_fetch_open_orders` | `GET /v2/spot/accounts/{accountId}/orders/open`, `GET /v2/perps/accounts/{accountId}/orders/open` | `read` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Open orders | `edel_orders` | `GET /v2/accounts/{accountId}/orders/open` | `read` | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Open Perps positions | `edel_positions` | `GET /v2/accounts/{accountId}/positions` | `read` | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| Settled funding payments for the account | `edel_fetch_funding_history` | `GET /v2/perps/accounts/{accountId}/funding-history` | `read` or organization `trading_perps` read | [Funding payments](https://docs.edel.finance/developers/rest/perps/fetch-funding-history) |
+| Confirm cross margin for Perps | `edel_set_margin_mode` | `PUT /v2/perps/margin-mode` | `trade` or organization `trading_perps` write | [Margin mode](https://docs.edel.finance/developers/rest/perps/set-margin-mode) |
 | Close a Perps position | `edel_close_position` | `GET /v2/accounts/{accountId}/positions`, `POST /v2/order` | `trade` | [for-agents](https://docs.edel.finance/developers/accounts/for-agents) |
 | Fetch Spot or Perps order history (CCXT shape) | `edel_fetch_orders` | `GET /v2/spot/accounts/{accountId}/orders`, `GET /v2/perps/accounts/{accountId}/orders` | `read` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Order history | `edel_order_history` | `GET /v2/accounts/{accountId}/orders` | `read` | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
@@ -152,6 +155,7 @@ browser. Each money action needs separate owner permission.
 | List sent and received off-chain internal transfers | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Manage saved internal transfer contacts | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers/contacts`, `PUT /v2/accounts/{accountId}/internal-transfers/contacts`, `DELETE /v2/accounts/{accountId}/internal-transfers/contacts` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Deposit route admission of the account (CCXT shape) | `edel_deposit_capabilities` | `GET /v2/accounts/{accountId}/deposit-capabilities` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+| Read the custody deposit address, required account memo and supported assets | `edel_deposit_address` | `GET /v2/accounts/{accountId}/deposit-address` | `read` | [Deposit address](https://docs.edel.finance/developers/rest/common/get-account-deposit-address) |
 | Cross-chain swap quote for a deposit or an outbound Canton-to-EVM withdrawal (`fromChain: "canton"`) | `edel_squid_quote` | `POST /v2/accounts/{accountId}/squid-quote` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Send a completed personal-Party withdrawal on to another Canton Party (`withdrawalId`, `receiverPartyId` or `squidSwap`, `requestId`) | `edel_withdrawal_party_transfer` | `POST /v2/withdrawals/{withdrawalId}/party-transfer` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Completed treasury credits with their payout reason | `edel_treasury_credits` | `GET /v2/accounts/{accountId}/treasury-credits` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
