@@ -1,7 +1,7 @@
 # Edel public capabilities (v2)
 
-This file is an index, not a contract. Each row names the public MCP tool, the REST `/v2` route it
-calls, the API key scope and the docs page that owns the facts. Before you use a row, open its
+Each row pairs a public MCP tool or SDK capability with its corresponding REST `/v2` route,
+API key scope and documentation. Before you use a row, open its
 docs page and the route description in the live `GET <REST origin>/openapi.json`. Limits,
 fields, statuses and error codes live there. Do not copy them from here or from memory.
 
@@ -21,11 +21,11 @@ Docs root: <https://docs.edel.finance/developers/overview>.
 | Swaps / RFQ | Firm short-lived Spot swap quotes (`/v2/swaps/*`) with CIP-0112 V2 atomic settlement and realtime channels. | <https://docs.edel.finance/developers/swaps> |
 | WebSockets | Live market, swap and account channels (canonical Protobuf: `realtime-streams.proto`). Needs a realtime ticket for private channels. | <https://docs.edel.finance/developers/realtime-reference> |
 | Official SDKs & Swap Widget | TypeScript (`@edel-finance/sdk`), Python (`edel-finance`), Rust (`edel-sdk` on `buffa`), and `@edel-finance/swap-widget` (React / Web Component / iframe). | [SWAPS_AND_SDKS.md](SWAPS_AND_SDKS.md) |
-| MCP | Hosted tools over the public `/v2` API with an approved API key. | <https://docs.edel.finance/developers/mcp/tools> |
+| MCP | Hosted tools with public market reads and authenticated account actions. | <https://docs.edel.finance/developers/mcp/tools> |
 
-MCP tools return snapshots, not a feed. The docs say: "For live market and account updates,
-use WebSockets." A hosted MCP request needs an approved read-capable key, even for catalogue
-tools. The server fills `accountId` from the key.
+Use MCP for snapshots and WebSockets for live updates. Public Spot reads and the Pre-IPO
+list and detail tools work without a key. For other hosted tools, use an approved read-capable
+key with the required permissions. For an organization key, select the intended linked account.
 
 ## Connect and status
 
@@ -71,6 +71,23 @@ tools. The server fills `accountId` from the key.
 | Affiliate availability | `edel_affiliate_availability` | `GET /v2/affiliate/availability` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Check referral code status | `edel_referral_code_status` | `GET /v2/affiliate/referral-codes/{code}` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | The published fee ladder | `edel_fee_ladder` | `GET /v2/fee-tiers` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+
+## Pre-IPOs and referral rewards
+
+| Capability | MCP tool | REST route | Scope | Docs |
+| --- | --- | --- | --- | --- |
+| List published pools | `edel_list_pre_ipo_campaigns` | `GET /v2/pre-ipo/campaigns` | none | [Pre-IPOs](https://docs.edel.finance/developers/pre-ipos) |
+| Read one pool and its terms | `edel_get_pre_ipo_campaign` | `GET /v2/pre-ipo/campaigns/{preIpoCampaignId}` | none | [Pre-IPOs](https://docs.edel.finance/developers/pre-ipos) |
+| Commit USDCx to a pool | `edel_deposit_pre_ipo_campaign` | `POST /v2/pre-ipo/campaigns/{preIpoCampaignId}/deposits` | `trade` or organization `trading_spot` write | [Deposits](https://docs.edel.finance/developers/pre-ipos#submit-once) |
+| Read account allocations and refunds | `edel_get_pre_ipo_allocations` | `GET /v2/pre-ipo/allocations` | `read` or organization `trading_spot` read | [Allocations](https://docs.edel.finance/developers/pre-ipos) |
+| Separate trading fee and Pre-IPO rewards | REST / SDK | `GET /v2/referrals/summary` | `read` or organization `trading_spot` read | [Rewards](https://docs.edel.finance/developers/pre-ipos#reconcile-a-settlement) |
+| Reconcile individual rewards and payments | REST / SDK | `GET /v2/referrals/accruals` | `read` or organization `trading_spot` read | [Rewards](https://docs.edel.finance/developers/pre-ipos#reconcile-a-settlement) |
+
+Get explicit owner approval for each deposit, including the network, account, campaign,
+USDCx amount and purchase fee. Explain that committed funds stay locked until settlement or
+cancellation. Verify the deadline and terms before submitting. Preserve the original
+idempotency key and inputs. If the result is uncertain, reconcile the original deposit
+before any retry. A new key can commit funds again.
 
 ## Orders and positions (Spot and Perps)
 
@@ -311,8 +328,8 @@ quote TTL, `maxSlippageBps` default `100` bps = `1.0%`, `minAmountOutAtoms`, `pr
 
 ## Official SDKs and Swap Widget
 
-Prefer the official generated SDKs (`Edel-Finance/edel-sdks`, covering all 399 OpenAPI endpoints
-and 32 AsyncAPI channels across MainNet and TestNet) over ad-hoc clients:
+Use the [official SDKs](https://github.com/Edel-Finance/edel-sdks) and check that your installed
+version and the target venue both support the operation.
 
 - TypeScript: `@edel-finance/sdk` (`pnpm add @edel-finance/sdk`)
 - Python: `edel-finance` (`pip install edel-finance`)
@@ -372,6 +389,8 @@ before you subscribe.
 | `market.*` | Public data of one market | none |
 | `markets.prices` | Prices of all markets in one stream | none |
 | `system.status` | The venue state | none |
+| `pre_ipo.campaign` | Demand and status for [one Pre-IPO pool](https://docs.edel.finance/developers/realtime/pre_ipo-campaign) | none |
+| `pre_ipo.allocation` | [Account allocations, fees and refunds](https://docs.edel.finance/developers/realtime/pre_ipo-allocation) | realtime ticket |
 | `swap.quote` | Live indicative and firm RFQ swap quotes ([docs](https://docs.edel.finance/developers/realtime/swap-quote)) | see channel docs |
 | `swap.order` | Live swap order lifecycle and CIP-0112 V2 settlement status ([docs](https://docs.edel.finance/developers/realtime/swap-order)) | realtime ticket |
 | `account.*` | The owner's orders, fills, positions, margin, balances, funding and agents | realtime ticket |
