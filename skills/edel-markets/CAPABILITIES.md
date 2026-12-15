@@ -1,7 +1,7 @@
 # Edel public capabilities (v2)
 
-This file is an index, not a contract. Each row names the public MCP tool, the REST `/v2` route it
-calls, the API key scope and the docs page that owns the facts. Before you use a row, open its
+Each row pairs a public MCP tool or SDK capability with its corresponding REST `/v2` route,
+API key scope and documentation. Before you use a row, open its
 docs page and the route description in the live `GET <REST origin>/openapi.json`. Limits,
 fields, statuses and error codes live there. Do not copy them from here or from memory.
 
@@ -21,11 +21,11 @@ Docs root: <https://docs.edel.finance/developers/overview>.
 | Swaps / RFQ | Firm short-lived Spot swap quotes (`/v2/swaps/*`) with CIP-0112 V2 atomic settlement and realtime channels. | <https://docs.edel.finance/developers/swaps> |
 | WebSockets | Live market, swap and account channels (canonical Protobuf: `realtime-streams.proto`). Needs a realtime ticket for private channels. | <https://docs.edel.finance/developers/realtime-reference> |
 | Official SDKs & Swap Widget | TypeScript (`@edel-finance/sdk`), Python (`edel-finance`), Rust (`edel-sdk` on `buffa`), and `@edel-finance/swap-widget` (React / Web Component / iframe). | [SWAPS_AND_SDKS.md](SWAPS_AND_SDKS.md) |
-| MCP | Hosted tools over the public `/v2` API with an approved API key. | <https://docs.edel.finance/developers/mcp/tools> |
+| MCP | Hosted tools with public market reads and authenticated account actions. | <https://docs.edel.finance/developers/mcp/tools> |
 
-MCP tools return snapshots, not a feed. The docs say: "For live market and account updates,
-use WebSockets." A hosted MCP request needs an approved read-capable key, even for catalogue
-tools. The server fills `accountId` from the key.
+Use MCP for snapshots and WebSockets for live updates. Public Spot reads and the Pre-IPO
+list and detail tools work without a key. For other hosted tools, use an approved read-capable
+key with the required permissions. For an organization key, select the intended linked account.
 
 ## Connect and status
 
@@ -65,12 +65,30 @@ tools. The server fills `accountId` from the key.
 | OHLCV candles for Spot or Perps (CCXT shape) | `edel_fetch_ohlcv` | `GET /v2/spot/markets/{symbol}/candles`, `GET /v2/perps/markets/{symbol}/candles` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Candles | `edel_candles` | `GET /v2/markets/{symbol}/candles` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Venue open interest, 24h volume and mean funding rates per settlement asset | `edel_venue_totals` | `GET /v2/venue/totals` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+| Settled funding rates for one Perps market | `edel_fetch_funding_rate_history` | `GET /v2/perps/markets/{symbol}/funding-rate-history` | none for REST | [Funding rates](https://docs.edel.finance/developers/rest/perps/fetch-funding-rate-history) |
 | Venue collateral units (CCXT shape) | `edel_venue_collateral` | `GET /v2/venue/collateral` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Candidate markets | `edel_candidate_markets` | `GET /v2/market-data/candidate-markets` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Leaderboard | `edel_leaderboard` | `GET /v2/leaderboard` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Affiliate availability | `edel_affiliate_availability` | `GET /v2/affiliate/availability` | none | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Check referral code status | `edel_referral_code_status` | `GET /v2/affiliate/referral-codes/{code}` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | The published fee ladder | `edel_fee_ladder` | `GET /v2/fee-tiers` | none | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+
+## Pre-IPOs and referral rewards
+
+| Capability | MCP tool | REST route | Scope | Docs |
+| --- | --- | --- | --- | --- |
+| List published pools | `edel_list_pre_ipo_campaigns` | `GET /v2/pre-ipo/campaigns` | none | [Pre-IPOs](https://docs.edel.finance/developers/pre-ipos) |
+| Read one pool and its terms | `edel_get_pre_ipo_campaign` | `GET /v2/pre-ipo/campaigns/{preIpoCampaignId}` | none | [Pre-IPOs](https://docs.edel.finance/developers/pre-ipos) |
+| Commit USDCx to a pool | `edel_deposit_pre_ipo_campaign` | `POST /v2/pre-ipo/campaigns/{preIpoCampaignId}/deposits` | `trade` or organization `trading_spot` write | [Deposits](https://docs.edel.finance/developers/pre-ipos#submit-once) |
+| Read account allocations and refunds | `edel_get_pre_ipo_allocations` | `GET /v2/pre-ipo/allocations` | `read` or organization `trading_spot` read | [Allocations](https://docs.edel.finance/developers/pre-ipos) |
+| Separate trading fee and Pre-IPO rewards | REST / SDK | `GET /v2/referrals/summary` | `read` or organization `trading_spot` read | [Rewards](https://docs.edel.finance/developers/pre-ipos#reconcile-a-settlement) |
+| Reconcile individual rewards and payments | REST / SDK | `GET /v2/referrals/accruals` | `read` or organization `trading_spot` read | [Rewards](https://docs.edel.finance/developers/pre-ipos#reconcile-a-settlement) |
+
+Get explicit owner approval for each deposit, including the network, account, campaign,
+USDCx amount and purchase fee. Explain that committed funds stay locked until settlement or
+cancellation. Verify the deadline and terms before submitting. Preserve the original
+idempotency key and inputs. If the result is uncertain, reconcile the original deposit
+before any retry. A new key can commit funds again.
 
 ## Orders and positions (Spot and Perps)
 
@@ -93,6 +111,8 @@ tools. The server fills `accountId` from the key.
 | Fetch open Spot or Perps orders (CCXT shape) | `edel_fetch_open_orders` | `GET /v2/spot/accounts/{accountId}/orders/open`, `GET /v2/perps/accounts/{accountId}/orders/open` | `read` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Open orders | `edel_orders` | `GET /v2/accounts/{accountId}/orders/open` | `read` | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Open Perps positions | `edel_positions` | `GET /v2/accounts/{accountId}/positions` | `read` | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
+| Settled funding payments for the account | `edel_fetch_funding_history` | `GET /v2/perps/accounts/{accountId}/funding-history` | `read` or organization `trading_perps` read | [Funding payments](https://docs.edel.finance/developers/rest/perps/fetch-funding-history) |
+| Confirm cross margin for Perps | `edel_set_margin_mode` | `PUT /v2/perps/margin-mode` | `trade` or organization `trading_perps` write | [Margin mode](https://docs.edel.finance/developers/rest/perps/set-margin-mode) |
 | Close a Perps position | `edel_close_position` | `GET /v2/accounts/{accountId}/positions`, `POST /v2/order` | `trade` | [for-agents](https://docs.edel.finance/developers/accounts/for-agents) |
 | Fetch Spot or Perps order history (CCXT shape) | `edel_fetch_orders` | `GET /v2/spot/accounts/{accountId}/orders`, `GET /v2/perps/accounts/{accountId}/orders` | `read` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Order history | `edel_order_history` | `GET /v2/accounts/{accountId}/orders` | `read` | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
@@ -135,6 +155,7 @@ browser. Each money action needs separate owner permission.
 | List sent and received off-chain internal transfers | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Manage saved internal transfer contacts | owner passkey only | `GET /v2/accounts/{accountId}/internal-transfers/contacts`, `PUT /v2/accounts/{accountId}/internal-transfers/contacts`, `DELETE /v2/accounts/{accountId}/internal-transfers/contacts` | passkey session | [rest-reference](https://docs.edel.finance/developers/rest-reference) |
 | Deposit route admission of the account (CCXT shape) | `edel_deposit_capabilities` | `GET /v2/accounts/{accountId}/deposit-capabilities` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
+| Read the custody deposit address, required account memo and supported assets | `edel_deposit_address` | `GET /v2/accounts/{accountId}/deposit-address` | `read` | [Deposit address](https://docs.edel.finance/developers/rest/common/get-account-deposit-address) |
 | Cross-chain swap quote for a deposit or an outbound Canton-to-EVM withdrawal (`fromChain: "canton"`) | `edel_squid_quote` | `POST /v2/accounts/{accountId}/squid-quote` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Send a completed personal-Party withdrawal on to another Canton Party (`withdrawalId`, `receiverPartyId` or `squidSwap`, `requestId`) | `edel_withdrawal_party_transfer` | `POST /v2/withdrawals/{withdrawalId}/party-transfer` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
 | Completed treasury credits with their payout reason | `edel_treasury_credits` | `GET /v2/accounts/{accountId}/treasury-credits` | `funding` | [mcp/tools](https://docs.edel.finance/developers/mcp/tools) |
@@ -311,8 +332,8 @@ quote TTL, `maxSlippageBps` default `100` bps = `1.0%`, `minAmountOutAtoms`, `pr
 
 ## Official SDKs and Swap Widget
 
-Prefer the official generated SDKs (`Edel-Finance/edel-sdks`, covering all 399 OpenAPI endpoints
-and 32 AsyncAPI channels across MainNet and TestNet) over ad-hoc clients:
+Use the [official SDKs](https://github.com/Edel-Finance/edel-sdks) and check that your installed
+version and the target venue both support the operation.
 
 - TypeScript: `@edel-finance/sdk` (`pnpm add @edel-finance/sdk`)
 - Python: `edel-finance` (`pip install edel-finance`)
@@ -372,6 +393,8 @@ before you subscribe.
 | `market.*` | Public data of one market | none |
 | `markets.prices` | Prices of all markets in one stream | none |
 | `system.status` | The venue state | none |
+| `pre_ipo.campaign` | Demand and status for [one Pre-IPO pool](https://docs.edel.finance/developers/realtime/pre_ipo-campaign) | none |
+| `pre_ipo.allocation` | [Account allocations, fees and refunds](https://docs.edel.finance/developers/realtime/pre_ipo-allocation) | realtime ticket |
 | `swap.quote` | Live indicative and firm RFQ swap quotes ([docs](https://docs.edel.finance/developers/realtime/swap-quote)) | see channel docs |
 | `swap.order` | Live swap order lifecycle and CIP-0112 V2 settlement status ([docs](https://docs.edel.finance/developers/realtime/swap-order)) | realtime ticket |
 | `account.*` | The owner's orders, fills, positions, margin, balances, funding and agents | realtime ticket |
