@@ -61,6 +61,7 @@ but the TestNet venue does not serve its route today: treat it as unavailable th
 | `edel_deposit_address` | `GET /v2/accounts/{accountId}/deposit-address` |
 | `edel_deposit_capabilities` | `GET /v2/accounts/{accountId}/deposit-capabilities` |
 | `edel_deposit_confirm` | `POST /v2/accounts/{accountId}/deposits/confirm` |
+| `edel_deposit_pre_ipo_campaign` | `POST /v2/pre-ipo/campaigns/{preIpoCampaignId}/deposits` |
 | `edel_edit_order` | `POST /v2/spot/orders/{orderId}/edit`, `POST /v2/perps/orders/{orderId}/edit` |
 | `edel_edit_orders` | `POST /v2/spot/orders/edit`, `POST /v2/perps/orders/edit` |
 | `edel_faucet_grant` | `POST /v2/accounts/{accountId}/faucet-grant` |
@@ -70,6 +71,8 @@ but the TestNet venue does not serve its route today: treat it as unavailable th
 | `edel_fee_tier` | `GET /v2/accounts/{accountId}/fee-tier` |
 | `edel_fetch_balance` | `GET /v2/accounts/{accountId}` |
 | `edel_fetch_currencies` | `GET /v2/currencies` |
+| `edel_fetch_funding_history` | `GET /v2/perps/accounts/{accountId}/funding-history` |
+| `edel_fetch_funding_rate_history` | `GET /v2/perps/markets/{symbol}/funding-rate-history` |
 | `edel_fetch_markets` | `GET /v2/spot/markets`, `GET /v2/perps/markets` |
 | `edel_fetch_my_trades` | `GET /v2/spot/accounts/{accountId}/fills`, `GET /v2/perps/accounts/{accountId}/fills` |
 | `edel_fetch_ohlcv` | `GET /v2/spot/markets/{symbol}/candles`, `GET /v2/perps/markets/{symbol}/candles` |
@@ -83,7 +86,10 @@ but the TestNet venue does not serve its route today: treat it as unavailable th
 | `edel_fetch_trading_fees` | `GET /v2/spot/trading-fees`, `GET /v2/perps/trading-fees` |
 | `edel_funding` | `GET /v2/accounts/{accountId}/positions/history` |
 | `edel_funding_intents` | `GET /v2/accounts/{accountId}/local-signing-funding-intents` |
+| `edel_get_pre_ipo_allocations` | `GET /v2/pre-ipo/allocations` |
+| `edel_get_pre_ipo_campaign` | `GET /v2/pre-ipo/campaigns/{preIpoCampaignId}` |
 | `edel_leaderboard` | `GET /v2/leaderboard` |
+| `edel_list_pre_ipo_campaigns` | `GET /v2/pre-ipo/campaigns` |
 | `edel_listing_request_deposit` | `GET /v2/accounts/{accountId}/listing-requests/{requestId}/deposit` |
 | `edel_listing_request_deposit_confirm` | `POST /v2/accounts/{accountId}/listing-requests/{requestId}/deposit/confirm` |
 | `edel_listing_requests` | `GET /v2/accounts/{accountId}/listing-requests` |
@@ -105,6 +111,7 @@ but the TestNet venue does not serve its route today: treat it as unavailable th
 | `edel_price` | `GET /v2/markets/{symbol}/stats`, `GET /v2/markets/{symbol}/book` |
 | `edel_referral_code_status` | `GET /v2/affiliate/referral-codes/{code}` |
 | `edel_replace_order` | `POST /v2/spot/orders/{orderId}/edit`, `POST /v2/perps/orders/{orderId}/edit` |
+| `edel_set_margin_mode` | `PUT /v2/perps/margin-mode` |
 | `edel_squid_quote` | `POST /v2/accounts/{accountId}/squid-quote` |
 | `edel_status` | `GET /v2/accounts/{accountId}`, `GET /v2/accounts/{accountId}/party` |
 | `edel_system_status` | `GET /v2/system/status` |
