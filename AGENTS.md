@@ -52,10 +52,15 @@ Read [Coding standards](CODING_STANDARDS.md) for review judgments. The safety ru
 - No secrets, tokens, tickets, passkeys, private keys, connection strings or Party identifiers,
   in any file, example, commit or log. Examples hold credentials in memory only and print only
   status, booleans, `code`, `retryable` and `requestId`. Never put a credential on a command line.
-- Authentication comes first. Every public trading skill must require the AUTH.md order: capabilities, signing
-  identity (or organization API key), login, account id, reads, optional personal Canton Party
-  binding only when using legacy sweeps or external bridges, then explicit owner permission per
-  money action.
+- Authentication comes first. Every public trading skill must require the AUTH.md order, moving
+  through capabilities, signing identity (or organization API key), login, account id, reads,
+  optional personal Canton Party binding only when using legacy sweeps or external bridges, and
+  explicit owner permission per money action by default. The only narrow exception is autonomous
+  Spot order management under an explicit, revocable, expiring, locally enforced bounded Spot
+  mandate defined in `skills/edel-markets/AUTH.md`. A key scope is necessary and never itself
+  consent, stricter workspace or venue rules always win, and transfers, deposits, withdrawals,
+  funding, deploys, Perps, Swaps and all other non-Spot actions still require separate per-action
+  owner approval.
 - A Canton Party binding is not the signing identity. Registration creates the passkey and the
   delegated signing key; secure setup binds the Party. Say which one you mean.
 - Never describe a passkey or DFNS User Action as something an agent completes unattended. A human
