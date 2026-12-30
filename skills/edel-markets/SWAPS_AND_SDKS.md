@@ -113,9 +113,14 @@ Install with `cargo`:
 
 ```sh
 cargo add edel-sdk
+cargo add reqwest@0.12 --no-default-features
+cargo add serde_json@1
+cargo add tokio@1 --features macros,rt-multi-thread
 ```
 
-`edel-sdk` uses `buffa` for Protobuf realtime stream decoding (`realtime-streams.proto`).
+The last three packages are dependencies of the example below. `edel-sdk` uses `buffa` for Protobuf
+realtime stream decoding (`realtime-streams.proto`). Save the snippet as `src/main.rs` in a new
+binary project and run `cargo run`. This public endpoint does not require credentials.
 
 ```rust
 use edel_sdk::{EdelClient, EdelClientConfig, EdelNetwork};
@@ -126,7 +131,6 @@ use serde_json::Value;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = EdelClient::new(EdelClientConfig {
         network: EdelNetwork::Mainnet, // or EdelNetwork::Testnet
-        bearer_token: std::env::var("EDEL_API_KEY").ok(),
         ..Default::default()
     });
 
