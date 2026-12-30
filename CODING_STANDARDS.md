@@ -36,7 +36,11 @@ approved decisions; the inspected recent reviews contain no new corrective findi
 
 A tool name, installed plugin, API-key scope or prompt instruction does not authorize a money
 action. Preserve the existing [authentication and owner-approval sequence](skills/edel-markets/AUTH.md)
-and explicit owner permission per money action. Human signing and passkey ceremonies stay with
+and explicit owner permission per money action by default. Autonomous Spot order management is
+permitted only under an explicit, revocable, expiring, locally enforced bounded Spot mandate
+documented in [AUTH.md](skills/edel-markets/AUTH.md), while transfers, deposits, withdrawals,
+funding, deploys, Perps, Swaps and all other actions keep separate per-action owner permission.
+Stricter workspace or venue rules always win. Human signing and passkey ceremonies stay with
 the owner. Review instructions for the authority they imply, including examples that might
 accidentally make an owner-only operation appear unattended.
 

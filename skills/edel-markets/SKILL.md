@@ -29,8 +29,12 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
 - Read [AUTH.md](AUTH.md) before any private call and follow its order.
 - Use the origins of one venue only. [AUTH.md](AUTH.md) lists them per environment.
 - Connect with an owner-approved API key. Never ask for a passkey or a DFNS credential.
-- Never place, cancel, deposit or withdraw without an explicit owner instruction for that
-  action. Preview an order with `POST /v2/orders/preview` first.
+- Require an explicit owner instruction before every place, cancel, deposit or withdraw action,
+  except when an explicit, revocable, expiring, locally enforced bounded Spot mandate in
+  [AUTH.md](AUTH.md) authorizes autonomous Spot orders. Preview every order with
+  `POST /v2/orders/preview` first, keep `postOnly` when mandated, reconcile open orders and partial
+  fills across restarts, and fail closed on any missing, expired, revoked or uncertain bound. A key
+  scope is never itself consent, and stricter workspace or venue rules always win.
 - A key never signs. A passkey prompt or DFNS User Action is a human step in a browser.
 - Keep credentials and Party identifiers out of argv, logs and chat. Only the API key goes in
   a file only you can read. Report only status, booleans, `code`, `retryable`, `requestId`.
@@ -52,8 +56,8 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
 | Route answers `503 operation_not_available` | The venue does not offer it there. Stop. |
 | `401` | Authentication rejected. Read `code` and `apiKeyRejection`, stop, ask to connect again. |
 | `403` | Forbidden. Read `code`, stop, report `requestId`. No retry, no account substitution. |
-| `429` | Wait for `Retry-After`, then retry the same intent. |
-| Owner asks to trade, fund or deploy | Confirm the exact action, preview, then wait for a "yes". |
+| `429` | Wait for `Retry-After`, reconcile live state, and revalidate permission and expiry before retrying the same intent. Do not retry if the outcome is ambiguous. |
+| Owner asks to trade, fund or deploy | Confirm the exact action, preview, then wait for a "yes", unless an active bounded Spot mandate in AUTH.md covers that exact Spot order action. |
 
 ## Execution Steps
 
@@ -62,7 +66,9 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
    account id, reads.
 3. Find the capability in [CAPABILITIES.md](CAPABILITIES.md). Open its docs page and its route
    description in the live contract.
-4. Reads first. Before any money action, require explicit owner permission. Omnibus accounts
+4. Reads first. Before any money action, require explicit per-action owner permission, or an active
+   bounded Spot mandate under AUTH.md step 6 for Spot orders only (never for Perps, Swaps, funding,
+   transfers, withdrawals or deploys). Omnibus accounts
    deposit (`GET /v2/accounts/{accountId}/deposit-address`), trade, transfer internally, and
    withdraw directly to an external Canton Party ID (`destinationPartyId`) or in 1 hop to EVM via
    Squid Router (`squidSwap`, `USDCx` collateral) without personal Canton Party onboarding; require
@@ -72,7 +78,7 @@ Never state a limit, scope, field or status from memory. Quote the route descrip
 ## Output Contract
 
 Report the venue, the docs page and route used, funding rail or Party status when relevant, the
-owner instruction behind each write, and `requestId` for every failure.
+owner instruction or active Spot mandate behind each write, and `requestId` for every failure.
 
 ## References
 

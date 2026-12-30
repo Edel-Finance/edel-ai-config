@@ -4,7 +4,7 @@
 
 # edel-ai-config
 
-Agent skills and MCP server configs for Edel Markets (Spot, Perps, Swaps / RFQ, Official SDKs, Swap Widget, and the Business API). Install them into your coding agent so it can read live Edel docs, inspect markets, integrate Edel SDKs, and trade only when you explicitly approve an action.
+Agent skills and MCP server configs for Edel Markets (Spot, Perps, Swaps / RFQ, Official SDKs, Swap Widget, and the Business API). Install them into your coding agent so it can read live Edel docs, inspect markets, integrate Edel SDKs, and trade only when you explicitly approve an action or preauthorize a bounded Spot strategy mandate.
 
 ## Quick start
 
@@ -137,7 +137,7 @@ See [chatgpt/README.md](chatgpt/README.md) to set up a read-only custom GPT back
 2. Follow [skills/edel-markets/AUTH.md](skills/edel-markets/AUTH.md) to sign in with a passkey and delegated signing key, or use an approved trader or Business API organization key (`edel_ok_...`). A human must complete passkey steps in a browser.
 3. Run the read-only check in `AUTH.md` (capabilities, account id, markets, account snapshot).
 4. Deposit through the Omnibus Canton rail (`GET /v2/accounts/{accountId}/deposit-address` gives your `custodyPartyId` and required 10-digit `memo`, with a `$0` deposit fee). Withdraw in 1 hop to any external Canton Party ID (`destinationPartyId`). Personal Canton Party setup is only needed for legacy sweeps or external bridges (Squid Router, Circle xReserve).
-5. Confirm each order, transfer, deposit, or withdrawal before the agent submits it. The skill refuses write actions without your approval.
+5. Confirm each order, transfer, deposit, or withdrawal before the agent submits it. For Spot orders only, you may instead preauthorize a revocable, expiring, locally enforced bounded Spot mandate as defined in [skills/edel-markets/AUTH.md](skills/edel-markets/AUTH.md). Transfers, deposits, withdrawals, funding, Perps, Swaps, and deploys always require separate per-action approval.
 
 ## Generic config and smoke tests
 
